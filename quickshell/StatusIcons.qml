@@ -7,6 +7,8 @@ ColumnLayout {
     property bool wide: false
     property real iconPx: 20
 
+    signal popupRequested(string name, Item anchor)
+
     spacing: AbyssSettings.contentGap
 
     TextMetrics {
@@ -26,10 +28,11 @@ ColumnLayout {
             rowSpacing: AbyssSettings.iconGap
             columnSpacing: AbyssSettings.iconGap
 
-            StatusIcon {
+            SoundIcon {
+                id: sound
                 Layout.alignment: Qt.AlignCenter
-                name: "volume-high"
                 size: root.iconPx
+                onClicked: root.popupRequested("sound", sound)
             }
 
             StatusIcon {

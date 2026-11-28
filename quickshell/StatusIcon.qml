@@ -8,6 +8,8 @@ Item {
     property real size: 20
 
     signal clicked()
+    signal middleClicked()
+    signal wheeled(real steps)
 
     implicitWidth: size
     implicitHeight: size
@@ -33,7 +35,18 @@ Item {
         // a few pixels bigger than the icon so it is easy to hit
         anchors.margins: -4
         hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+
+        onClicked: function (mouse) {
+            if (mouse.button === Qt.MiddleButton)
+                root.middleClicked()
+            else
+                root.clicked()
+        }
+
+        onWheel: function (wheel) {
+            root.wheeled(wheel.angleDelta.y / 120)
+        }
     }
 }

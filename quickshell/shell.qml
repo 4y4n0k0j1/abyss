@@ -27,6 +27,24 @@ ShellRoot {
 
         property bool pinned: false
 
+        // name of the open popup, empty when none is open
+        property string popup: ""
+        property real popupY: 0
+
+        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered
+
+        function togglePopup(name, anchor) {
+            if (popup === name) {
+                popup = ""
+                return
+            }
+            const p = anchor.mapToItem(island.contentItem, anchor.width / 2, anchor.height / 2)
+            popupY = p.y
+            popup = name
+        }
+
+        onPinnedChanged: popup = ""
+
         property real expand: pinned ? 1.0 : 0.0
         Behavior on expand {
             NumberAnimation {
@@ -66,14 +84,29 @@ ShellRoot {
             bottom: true
         }
 
-        implicitWidth: barW
+        // the extra width is transparent room for popups, input is limited by the mask below
+        implicitWidth: barW + AbyssSettings.popupGap + AbyssSettings.popupWidth
         color: "transparent"
         exclusionMode: (AbyssSettings.pushWindows && pinned) ? ExclusionMode.Normal : ExclusionMode.Ignore
         exclusiveZone: barW
         WlrLayershell.namespace: "abyss-island"
 
-        // only the visible shape takes mouse input, the rest of the window is click-through
-        mask: Region { item: shape }
+        // only the visible shapes take mouse input, the rest of the window is click-through
+        mask: Region {
+            item: shape
+            regions: [
+                Region {
+                    item: soundPopup.opened ? soundPopup : null
+                }
+            ]
+        }
+
+        // closes a popup when the pointer has been away from the bar and the popup for a moment
+        Timer {
+            interval: 700
+            running: island.popup !== "" && !island.pointerNear
+            onTriggered: island.popup = ""
+        }
 
         Item {
             id: shape
@@ -125,6 +158,9 @@ ShellRoot {
                     Layout.alignment: Qt.AlignHCenter
                     wide: false
                     iconPx: AbyssSettings.pillIconPx
+                    onPopupRequested: function (name, anchor) {
+                        island.togglePopup(name, anchor)
+                    }
                 }
             }
 
@@ -156,8 +192,18 @@ ShellRoot {
                     Layout.alignment: Qt.AlignHCenter
                     wide: true
                     iconPx: AbyssSettings.barIconPx
+                    onPopupRequested: function (name, anchor) {
+                        island.togglePopup(name, anchor)
+                    }
                 }
             }
+        }
+
+        SoundPopup {
+            id: soundPopup
+            opened: island.popup === "sound"
+            x: shape.x + shape.width + AbyssSettings.popupGap
+            y: Math.max(8, Math.min(island.height - height - 8, island.popupY - height / 2))
         }
     }
 }

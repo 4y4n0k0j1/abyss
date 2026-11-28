@@ -35,5 +35,9 @@
   "iconGap": 12,
   "capsulePadding": 6,
   "capsuleOpacity": 0.08,
+  "volumeStep": 2,
+  "volumeMaxPercent": 100,
+  "popupWidth": 220,
+  "popupGap": 8,
   "capsuleRadius": 18
 }

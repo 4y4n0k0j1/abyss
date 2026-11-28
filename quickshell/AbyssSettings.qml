@@ -43,6 +43,10 @@ Singleton {
     property alias iconGap: adapter.iconGap
     property alias capsulePadding: adapter.capsulePadding
     property alias capsuleOpacity: adapter.capsuleOpacity
+    property alias volumeStep: adapter.volumeStep
+    property alias volumeMaxPercent: adapter.volumeMaxPercent
+    property alias popupWidth: adapter.popupWidth
+    property alias popupGap: adapter.popupGap
     property alias capsuleRadius: adapter.capsuleRadius
 
     FileView {
@@ -89,6 +93,10 @@ Singleton {
             property int iconGap: 8
             property int capsulePadding: 6
             property real capsuleOpacity: 0.08
+            property int volumeStep: 2
+            property int volumeMaxPercent: 100
+            property int popupWidth: 220
+            property int popupGap: 8
             property int capsuleRadius: 18
         }
     }
