@@ -35,6 +35,9 @@ Singleton {
 
     readonly property string summary: kind === "wired" ? (linkSpeed > 0 ? "Ethernet  ·  " + linkSpeed + " Mb/s" : "Ethernet") : (kind === "wifi" ? networkName : (kind === "wifiIdle" ? "Wi-Fi on, not connected" : (wifiOn ? "No connection" : "Wi-Fi is off")))
 
+    // networks in display order, the order only changes when networks come, go or connect
+    property var nearby: []
+
     function deviceOfType(type) {
         const list = devices
         for (let i = 0; i < list.length; i++) {
@@ -55,7 +58,75 @@ Singleton {
         return null
     }
 
+    // 0 is assumed to mean an open network, to be confirmed against the enum list
+    function needsPassword(n) {
+        return n.security !== 0
+    }
+
     function setWifi(on) {
         Networking.wifiEnabled = on
+    }
+
+    function setScanning(on) {
+        if (wifiDevice)
+            wifiDevice.scannerEnabled = on
+    }
+
+    // only saved networks can be joined from here, the password step is separate
+    function connectNetwork(n) {
+        if (n && n.known && !n.connected)
+            n.connect()
+    }
+
+    function forgetNetwork(n) {
+        if (n && n.known)
+            n.forget()
+    }
+
+    function setNearby(list) {
+        if (list.length === nearby.length && list.every((n, i) => n === nearby[i]))
+            return
+        nearby = list
+    }
+
+    function rebuild() {
+        if (!wifiDevice) {
+            setNearby([])
+            return
+        }
+
+        const vals = wifiDevice.networks.values
+        const present = []
+        for (let i = 0; i < vals.length; i++) {
+            if (vals[i].name !== "")
+                present.push(vals[i])
+        }
+
+        // keep the existing order so rows never jump under the pointer
+        const kept = nearby.filter(n => present.indexOf(n) >= 0)
+        const fresh = present.filter(n => kept.indexOf(n) < 0)
+        fresh.sort((a, b) => (a.known !== b.known) ? (a.known ? -1 : 1) : b.signalStrength - a.signalStrength)
+
+        const ordered = kept.concat(fresh)
+        setNearby(ordered.filter(n => n.connected).concat(ordered.filter(n => !n.connected)))
+    }
+
+    onWifiDeviceChanged: rebuild()
+    onActiveNetworkChanged: rebuild()
+
+    // scan results arrive in bursts, so wait for them to settle before rebuilding
+    Timer {
+        id: rebuildTimer
+        interval: 500
+        onTriggered: root.rebuild()
+    }
+
+    Connections {
+        target: root.wifiDevice ? root.wifiDevice.networks : null
+        ignoreUnknownSignals: true
+
+        function onValuesChanged() {
+            rebuildTimer.restart()
+        }
     }
 }

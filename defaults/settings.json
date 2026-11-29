@@ -40,5 +40,6 @@
   "popupWidth": 220,
   "popupGap": 8,
   "wifiWeakPercent": 50,
+  "networkListRows": 6,
   "capsuleRadius": 18
 }

@@ -2,6 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 
 PopupFrame {
+    // scanning costs power, so it only runs while the popup is open
+    onOpenedChanged: AbyssNetwork.setScanning(opened)
+
     RowLayout {
         Layout.fillWidth: true
         spacing: 10
@@ -70,5 +73,37 @@ PopupFrame {
             font.pixelSize: 13
             font.weight: Font.DemiBold
         }
+    }
+
+    Text {
+        visible: AbyssNetwork.wifiOn
+        text: "Nearby networks"
+        color: Theme.muted
+        font.pixelSize: 12
+        font.weight: Font.DemiBold
+    }
+
+    ListView {
+        id: list
+        visible: AbyssNetwork.wifiOn && AbyssNetwork.nearby.length > 0
+        Layout.fillWidth: true
+
+        // 34 is one row, 32 high plus the 2 pixel gap
+        Layout.preferredHeight: Math.min(contentHeight, AbyssSettings.networkListRows * 34)
+        clip: true
+        spacing: 2
+        boundsBehavior: Flickable.StopAtBounds
+        model: AbyssNetwork.nearby
+
+        delegate: NetworkRow {
+            width: ListView.view.width
+        }
+    }
+
+    Text {
+        visible: AbyssNetwork.wifiOn && AbyssNetwork.nearby.length === 0
+        text: "Searching…"
+        color: Theme.muted
+        font.pixelSize: 12
     }
 }

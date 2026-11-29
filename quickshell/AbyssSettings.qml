@@ -48,6 +48,7 @@ Singleton {
     property alias popupWidth: adapter.popupWidth
     property alias popupGap: adapter.popupGap
     property alias wifiWeakPercent: adapter.wifiWeakPercent
+    property alias networkListRows: adapter.networkListRows
     property alias capsuleRadius: adapter.capsuleRadius
 
     FileView {
@@ -99,6 +100,7 @@ Singleton {
             property int popupWidth: 220
             property int popupGap: 8
             property int wifiWeakPercent: 50
+            property int networkListRows: 6
             property int capsuleRadius: 18
         }
     }
