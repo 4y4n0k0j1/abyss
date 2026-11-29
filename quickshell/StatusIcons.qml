@@ -42,10 +42,11 @@ ColumnLayout {
                 size: root.iconPx
             }
 
-            StatusIcon {
+            NetworkIcon {
+                id: network
                 Layout.alignment: Qt.AlignCenter
-                name: "wifi-full"
                 size: root.iconPx
+                onClicked: root.popupRequested("network", network)
             }
 
             StatusIcon {

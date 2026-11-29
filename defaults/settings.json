@@ -39,5 +39,6 @@
   "volumeMaxPercent": 100,
   "popupWidth": 220,
   "popupGap": 8,
+  "wifiWeakPercent": 50,
   "capsuleRadius": 18
 }

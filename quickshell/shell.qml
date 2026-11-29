@@ -31,7 +31,13 @@ ShellRoot {
         property string popup: ""
         property real popupY: 0
 
-        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered
+        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered
+        readonly property real popupX: shape.x + shape.width + AbyssSettings.popupGap
+
+        // vertically centered on the icon that opened it, kept inside the screen
+        function popupTop(h) {
+            return Math.max(8, Math.min(island.height - h - 8, island.popupY - h / 2))
+        }
 
         function togglePopup(name, anchor) {
             if (popup === name) {
@@ -97,11 +103,14 @@ ShellRoot {
             regions: [
                 Region {
                     item: soundPopup.opened ? soundPopup : null
+                },
+                Region {
+                    item: networkPopup.opened ? networkPopup : null
                 }
             ]
         }
 
-        // closes a popup when the pointer has been away from the bar and the popup for a moment
+        // closes a popup when the pointer has been away from the bar and the popups for a moment
         Timer {
             interval: 700
             running: island.popup !== "" && !island.pointerNear
@@ -202,8 +211,15 @@ ShellRoot {
         SoundPopup {
             id: soundPopup
             opened: island.popup === "sound"
-            x: shape.x + shape.width + AbyssSettings.popupGap
-            y: Math.max(8, Math.min(island.height - height - 8, island.popupY - height / 2))
+            x: island.popupX
+            y: island.popupTop(height)
+        }
+
+        NetworkPopup {
+            id: networkPopup
+            opened: island.popup === "network"
+            x: island.popupX
+            y: island.popupTop(height)
         }
     }
 }
