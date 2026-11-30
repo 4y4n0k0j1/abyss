@@ -38,6 +38,7 @@
   "volumeStep": 2,
   "brightnessStep": 5,
   "brightnessMin": 1,
+  "workspaceCount": 5,
   "volumeMaxPercent": 100,
   "popupWidth": 220,
   "popupGap": 8,

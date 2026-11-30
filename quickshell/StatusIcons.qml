@@ -101,12 +101,10 @@ ColumnLayout {
         }
     }
 
-    // placeholder, the power menu comes later
-    StatusIcon {
-        Layout.alignment: root.wide ? Qt.AlignLeft : Qt.AlignHCenter
-        Layout.leftMargin: root.wide ? AbyssSettings.capsulePadding : 0
-        name: "power-eco"
-        color: Theme.danger
+    // in the wide layout the power icon lives at the bottom of the bar instead
+    PowerIcon {
+        visible: !root.wide
+        Layout.alignment: Qt.AlignHCenter
         size: root.iconPx
     }
 }

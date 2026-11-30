@@ -180,7 +180,10 @@ ShellRoot {
             ColumnLayout {
                 id: barContent
                 x: (island.barContentW - width) / 2
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.topMargin: AbyssSettings.contentGap * 2
+                anchors.bottomMargin: AbyssSettings.contentGap * 2
                 spacing: AbyssSettings.contentGap * 2
                 opacity: Math.max(0, Math.min(1, (island.expand - 0.6) / 0.4))
                 visible: opacity > 0
@@ -201,6 +204,11 @@ ShellRoot {
                     detailWidth: AbyssSettings.barContentWidth - 8
                 }
 
+                WorkspaceRow {
+                    Layout.alignment: Qt.AlignHCenter
+                    iconPx: AbyssSettings.barIconPx
+                }
+
                 StatusIcons {
                     Layout.alignment: Qt.AlignHCenter
                     wide: true
@@ -208,6 +216,16 @@ ShellRoot {
                     onPopupRequested: function (name, anchor) {
                         island.togglePopup(name, anchor)
                     }
+                }
+
+                // takes all the spare height, so the power icon sits at the bottom edge
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                PowerIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    size: AbyssSettings.barIconPx
                 }
             }
         }

@@ -47,6 +47,7 @@ Singleton {
     property alias volumeMaxPercent: adapter.volumeMaxPercent
     property alias brightnessStep: adapter.brightnessStep
     property alias brightnessMin: adapter.brightnessMin
+    property alias workspaceCount: adapter.workspaceCount
     property alias popupWidth: adapter.popupWidth
     property alias popupGap: adapter.popupGap
     property alias wifiWeakPercent: adapter.wifiWeakPercent
@@ -101,6 +102,7 @@ Singleton {
             property int volumeMaxPercent: 100
             property int brightnessStep: 5
             property int brightnessMin: 1
+            property int workspaceCount: 5
             property int popupWidth: 220
             property int popupGap: 8
             property int wifiWeakPercent: 50
