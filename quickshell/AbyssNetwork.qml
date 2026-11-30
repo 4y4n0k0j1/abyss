@@ -38,6 +38,9 @@ Singleton {
     // networks in display order, the order only changes when networks come, go or connect
     property var nearby: []
 
+    // the network whose join panel is open, null when none is
+    property var pending: null
+
     function deviceOfType(type) {
         const list = devices
         for (let i = 0; i < list.length; i++) {
@@ -58,9 +61,21 @@ Singleton {
         return null
     }
 
-    // 0 is assumed to mean an open network, to be confirmed against the enum list
+    // open, owe (encrypted but no password), psk (password) or unsupported (enterprise, wep, unknown)
+    function joinKind(n) {
+        const s = n.security
+        if (s === WifiSecurityType.Open)
+            return "open"
+        if (s === WifiSecurityType.Owe)
+            return "owe"
+        if (s === WifiSecurityType.Wpa2Psk || s === WifiSecurityType.WpaPsk || s === WifiSecurityType.Sae)
+            return "psk"
+        return "unsupported"
+    }
+
     function needsPassword(n) {
-        return n.security !== 0
+        const k = joinKind(n)
+        return k === "psk" || k === "unsupported"
     }
 
     function setWifi(on) {
@@ -72,7 +87,7 @@ Singleton {
             wifiDevice.scannerEnabled = on
     }
 
-    // only saved networks can be joined from here, the password step is separate
+    // saved networks connect straight away, new ones go through the join panel
     function connectNetwork(n) {
         if (n && n.known && !n.connected)
             n.connect()
@@ -83,6 +98,30 @@ Singleton {
             n.forget()
     }
 
+    function toggleJoin(n) {
+        pending = (pending === n) ? null : n
+    }
+
+    function beginJoin(n) {
+        pending = n
+    }
+
+    function cancelJoin() {
+        pending = null
+    }
+
+    // the password goes straight into the call and is never logged or kept here
+    function joinWithPassword(n, pw) {
+        if (n && !n.known && !n.connected && joinKind(n) === "psk" && pw.length >= 8)
+            n.connectWithPsk(pw)
+    }
+
+    function joinOpen(n) {
+        const k = n ? joinKind(n) : ""
+        if (n && !n.known && !n.connected && (k === "open" || k === "owe"))
+            n.connect()
+    }
+
     function setNearby(list) {
         if (list.length === nearby.length && list.every((n, i) => n === nearby[i]))
             return
@@ -91,6 +130,7 @@ Singleton {
 
     function rebuild() {
         if (!wifiDevice) {
+            pending = null
             setNearby([])
             return
         }
@@ -101,6 +141,10 @@ Singleton {
             if (vals[i].name !== "")
                 present.push(vals[i])
         }
+
+        // close the join panel when its network disappears
+        if (pending && present.indexOf(pending) < 0)
+            pending = null
 
         // keep the existing order so rows never jump under the pointer
         const kept = nearby.filter(n => present.indexOf(n) >= 0)

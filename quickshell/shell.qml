@@ -96,6 +96,7 @@ ShellRoot {
         exclusionMode: (AbyssSettings.pushWindows && pinned) ? ExclusionMode.Normal : ExclusionMode.Ignore
         exclusiveZone: barW
         WlrLayershell.namespace: "abyss-island"
+        WlrLayershell.keyboardFocus: AbyssNetwork.pending ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         // only the visible shapes take mouse input, the rest of the window is click-through
         mask: Region {
@@ -113,7 +114,7 @@ ShellRoot {
         // closes a popup when the pointer has been away from the bar and the popups for a moment
         Timer {
             interval: 700
-            running: island.popup !== "" && !island.pointerNear
+            running: island.popup !== "" && !island.pointerNear && !AbyssNetwork.pending
             onTriggered: island.popup = ""
         }
 

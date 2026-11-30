@@ -3,7 +3,11 @@ import QtQuick.Layouts
 
 PopupFrame {
     // scanning costs power, so it only runs while the popup is open
-    onOpenedChanged: AbyssNetwork.setScanning(opened)
+    onOpenedChanged: {
+        AbyssNetwork.setScanning(opened)
+        if (!opened)
+            AbyssNetwork.cancelJoin()
+    }
 
     RowLayout {
         Layout.fillWidth: true
