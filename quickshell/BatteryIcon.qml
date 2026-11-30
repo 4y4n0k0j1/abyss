@@ -9,6 +9,9 @@ ColumnLayout {
     property bool showPercent: false
     property real textPx: 13
 
+    // lets a parent keep the pulse alive while only the percentage is shown
+    property bool animate: visible
+
     signal clicked()
 
     readonly property var dev: UPower.displayDevice
@@ -35,7 +38,7 @@ ColumnLayout {
 
     SequentialAnimation on pulse {
         loops: Animation.Infinite
-        running: root.pulsing && root.visible
+        running: root.pulsing && root.animate
 
         NumberAnimation {
             to: 0.4

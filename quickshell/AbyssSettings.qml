@@ -45,6 +45,8 @@ Singleton {
     property alias capsuleOpacity: adapter.capsuleOpacity
     property alias volumeStep: adapter.volumeStep
     property alias volumeMaxPercent: adapter.volumeMaxPercent
+    property alias brightnessStep: adapter.brightnessStep
+    property alias brightnessMin: adapter.brightnessMin
     property alias popupWidth: adapter.popupWidth
     property alias popupGap: adapter.popupGap
     property alias wifiWeakPercent: adapter.wifiWeakPercent
@@ -97,6 +99,8 @@ Singleton {
             property real capsuleOpacity: 0.08
             property int volumeStep: 2
             property int volumeMaxPercent: 100
+            property int brightnessStep: 5
+            property int brightnessMin: 1
             property int popupWidth: 220
             property int popupGap: 8
             property int wifiWeakPercent: 50

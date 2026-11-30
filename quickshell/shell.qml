@@ -31,7 +31,7 @@ ShellRoot {
         property string popup: ""
         property real popupY: 0
 
-        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered
+        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered || brightnessPopup.hovered
         readonly property real popupX: shape.x + shape.width + AbyssSettings.popupGap
 
         // vertically centered on the icon that opened it, kept inside the screen
@@ -107,6 +107,9 @@ ShellRoot {
                 },
                 Region {
                     item: networkPopup.opened ? networkPopup : null
+                },
+                Region {
+                    item: brightnessPopup.opened ? brightnessPopup : null
                 }
             ]
         }
@@ -219,6 +222,13 @@ ShellRoot {
         NetworkPopup {
             id: networkPopup
             opened: island.popup === "network"
+            x: island.popupX
+            y: island.popupTop(height)
+        }
+
+        BrightnessPopup {
+            id: brightnessPopup
+            opened: island.popup === "brightness"
             x: island.popupX
             y: island.popupTop(height)
         }

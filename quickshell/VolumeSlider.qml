@@ -6,6 +6,7 @@ Item {
     property real value: 0
     property real maxValue: 1
     property bool muted: false
+    property real wheelStep: AbyssSettings.volumeStep / 100
 
     signal moved(real value)
 
@@ -57,7 +58,7 @@ Item {
         }
 
         onWheel: function (wheel) {
-            root.moved(root.value + wheel.angleDelta.y / 120 * AbyssSettings.volumeStep / 100)
+            root.moved(root.value + wheel.angleDelta.y / 120 * root.wheelStep)
         }
     }
 }

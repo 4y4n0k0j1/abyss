@@ -69,14 +69,25 @@ ColumnLayout {
                 size: root.iconPx
             }
 
+            // hidden in the wide layout, only its percentage is shown there
             BatteryIcon {
                 id: battery
+                visible: !root.wide
+                animate: battery.visible || percent.visible
                 Layout.alignment: Qt.AlignCenter
                 iconPx: root.iconPx
                 showPercent: false
             }
 
+            BrightnessIcon {
+                id: brightness
+                Layout.alignment: Qt.AlignCenter
+                size: root.iconPx
+                onClicked: root.popupRequested("brightness", brightness)
+            }
+
             Text {
+                id: percent
                 visible: root.wide
                 Layout.alignment: Qt.AlignCenter
                 Layout.preferredWidth: percentSample.advanceWidth
