@@ -21,6 +21,25 @@ ShellRoot {
             island.pinned = false
         }
     }
+    // power
+        IpcHandler {
+        target: "power"
+
+        function toggle(): void {
+            AbyssPower.toggle()
+        }
+
+        function open(): void {
+            AbyssPower.open = true
+        }
+
+        function close(): void {
+            AbyssPower.open = false
+        }
+    }
+
+    PowerMenu {}
+
 
     PanelWindow {
         id: island
@@ -251,4 +270,6 @@ ShellRoot {
             y: island.popupTop(height)
         }
     }
+
+    Wallpaper {}
 }

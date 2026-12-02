@@ -1,7 +1,7 @@
 import QtQuick
 
-// placeholder, the power menu comes later
 StatusIcon {
-    name: "power-eco"
+    name: "session-shutdown"
     color: Theme.danger
+    onClicked: AbyssPower.toggle()
 }

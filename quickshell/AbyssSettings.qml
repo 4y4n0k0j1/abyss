@@ -48,11 +48,20 @@ Singleton {
     property alias brightnessStep: adapter.brightnessStep
     property alias brightnessMin: adapter.brightnessMin
     property alias workspaceCount: adapter.workspaceCount
+    property alias wallpaperPath: adapter.wallpaperPath
+    property alias wallpaperFill: adapter.wallpaperFill
     property alias popupWidth: adapter.popupWidth
     property alias popupGap: adapter.popupGap
     property alias wifiWeakPercent: adapter.wifiWeakPercent
     property alias networkListRows: adapter.networkListRows
     property alias capsuleRadius: adapter.capsuleRadius
+
+    property alias powerMenuScale: adapter.powerMenuScale
+    property alias powerMenuBlur: adapter.powerMenuBlur
+    property alias powerMenuImage: adapter.powerMenuImage
+    property alias powerMenuConfirm: adapter.powerMenuConfirm
+
+      
 
     FileView {
         path: Quickshell.env("HOME") + "/.config/abyss/settings.json"
@@ -103,11 +112,20 @@ Singleton {
             property int brightnessStep: 5
             property int brightnessMin: 1
             property int workspaceCount: 5
+            property string wallpaperPath: ""
+            property string wallpaperFill: "cover"
             property int popupWidth: 220
             property int popupGap: 8
             property int wifiWeakPercent: 50
             property int networkListRows: 6
             property int capsuleRadius: 18
+            
+            property real powerMenuScale: 0.8
+            property real powerMenuBlur: 0.35
+            property string powerMenuImage: "~/.config/abyss/power-menu.jpg"
+            property bool powerMenuConfirm: true
+             
+             
         }
     }
 }

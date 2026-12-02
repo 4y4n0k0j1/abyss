@@ -21,7 +21,7 @@
   "batteryLowPercent": 20,
   "batteryCriticalPercent": 10,
   "batteryPulse": true,
-  "locationQuery": "Lilongwe",
+  "locationQuery": "Blantyre",
   "ipFallback": true,
   "temperatureUnit": "celsius",
   "weatherRefreshMinutes": 15,
@@ -44,5 +44,9 @@
   "popupGap": 8,
   "wifiWeakPercent": 50,
   "networkListRows": 6,
-  "capsuleRadius": 18
+  "capsuleRadius": 18,
+  "powerMenuScale": 0.8,
+  "powerMenuBlur": 0.35,
+  "powerMenuImage": "~/.config/abyss/power-menu.jpg",
+  "powerMenuConfirm": true
 }
