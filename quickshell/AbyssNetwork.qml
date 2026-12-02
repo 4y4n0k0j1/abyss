@@ -63,6 +63,8 @@ Singleton {
 
     // open, owe (encrypted but no password), psk (password) or unsupported (enterprise, wep, unknown)
     function joinKind(n) {
+        if (!n)
+            return "unsupported"
         const s = n.security
         if (s === WifiSecurityType.Open)
             return "open"
@@ -74,6 +76,8 @@ Singleton {
     }
 
     function needsPassword(n) {
+        if (!n)
+            return false
         const k = joinKind(n)
         return k === "psk" || k === "unsupported"
     }
@@ -120,6 +124,24 @@ Singleton {
         const k = n ? joinKind(n) : ""
         if (n && !n.known && !n.connected && (k === "open" || k === "owe"))
             n.connect()
+    }
+
+    // drops vanished networks right away, the debounced rebuild only adds and sorts
+    function prune() {
+        if (!wifiDevice)
+            return
+
+        const vals = wifiDevice.networks.values
+        const present = []
+        for (let i = 0; i < vals.length; i++)
+            present.push(vals[i])
+
+        const kept = nearby.filter(n => n && present.indexOf(n) >= 0)
+        if (kept.length !== nearby.length)
+            setNearby(kept)
+
+        if (pending && present.indexOf(pending) < 0)
+            pending = null
     }
 
     function setNearby(list) {
@@ -170,6 +192,7 @@ Singleton {
         ignoreUnknownSignals: true
 
         function onValuesChanged() {
+            root.prune()
             rebuildTimer.restart()
         }
     }

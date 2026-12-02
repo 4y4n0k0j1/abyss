@@ -6,8 +6,9 @@ Item {
 
     required property var modelData
     readonly property var net: modelData
-    readonly property bool saved: net.known
-    readonly property bool active: net.connected
+    readonly property bool saved: net ? net.known : false
+    readonly property bool active: net ? net.connected : false
+    readonly property bool changing: net ? net.stateChanging : false
     readonly property bool expanded: AbyssNetwork.pending === net
     readonly property string joinKind: AbyssNetwork.joinKind(net)
     readonly property int headerHeight: 32
@@ -153,14 +154,14 @@ Item {
         spacing: 8
 
         AbyssIcon {
-            name: root.net.signalStrength * 100 >= AbyssSettings.wifiWeakPercent ? "wifi-full" : "wifi-weak"
+            name: (root.net ? root.net.signalStrength : 0) * 100 >= AbyssSettings.wifiWeakPercent ? "wifi-full" : "wifi-weak"
             size: 16
             color: root.active ? Theme.wifiConnected : (root.saved ? Theme.text : Theme.muted)
         }
 
         Text {
             Layout.fillWidth: true
-            text: root.net.name
+            text: root.net ? root.net.name : ""
             elide: Text.ElideRight
             color: root.active ? Theme.wifiConnected : (root.saved ? Theme.text : Theme.muted)
             font.pixelSize: 13
@@ -174,8 +175,8 @@ Item {
         }
 
         Text {
-            visible: root.failed || root.net.stateChanging || (root.saved && !root.active)
-            text: root.failed ? "Failed" : (root.net.stateChanging ? "Connecting…" : "Saved")
+            visible: root.failed || root.changing || (root.saved && !root.active)
+            text: root.failed ? "Failed" : (root.changing ? "Connecting…" : "Saved")
             color: root.failed ? Theme.danger : Theme.muted
             font.pixelSize: 11
         }
