@@ -110,9 +110,14 @@ PanelWindow {
         readonly property real maxH: root.height * AbyssSettings.powerMenuScale
         readonly property real tile: Math.round(Math.max(72, Math.min(120, height * 0.2)))
 
-        width: Math.min(maxW, maxH * aspect)
-        height: width / aspect
-        anchors.centerIn: parent
+        // extra picture around the card, so the blur has something to sample at the edges
+        readonly property int bleed: 48
+
+        // whole pixels only, a fractional size makes the edges blurry
+        width: Math.round(Math.min(maxW, maxH * aspect))
+        height: Math.round(width / aspect)
+        x: Math.round((root.width - width) / 2)
+        y: Math.round((root.height - height) / 2)
         opacity: root.shown
         scale: 0.96 + 0.04 * root.shown
 
@@ -126,55 +131,43 @@ PanelWindow {
             }
         }
 
-        Image {
-            id: picture
-            anchors.fill: parent
-            source: root.imageUrl
-            sourceSize.width: 2560
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            visible: false
-        }
-
-        // keeps the blurred picture inside the rounded corners
+        // the picture and its blur, prepared off screen and larger than the card on every side
         Item {
-            id: corners
-            anchors.fill: parent
+            id: pictureLayer
+            width: card.width + 2 * card.bleed
+            height: card.height + 2 * card.bleed
             visible: false
             layer.enabled: true
 
-            Rectangle {
+            Image {
+                id: picture
                 anchors.fill: parent
-                radius: 24
+                source: root.imageUrl
+                sourceSize.width: 2560
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                visible: false
+            }
+
+            MultiEffect {
+                anchors.fill: picture
+                source: picture
+                blurEnabled: AbyssSettings.powerMenuBlur > 0
+                blur: AbyssSettings.powerMenuBlur
+                blurMax: 48
+                autoPaddingEnabled: false
             }
         }
 
-        MultiEffect {
+        // draws the picture, the flame vignette and the rounded cut in one pass, nothing can leave the card
+        FlameCard {
             anchors.fill: parent
-            source: picture
-            blurEnabled: AbyssSettings.powerMenuBlur > 0
-            blur: AbyssSettings.powerMenuBlur
-            blurMax: 48
-            maskEnabled: true
-            maskSource: corners
-        }
-
-        // darkens the lower part so the buttons stay readable on a bright picture
-        Rectangle {
-            anchors.fill: parent
-            radius: 24
-            gradient: Gradient {
-                GradientStop { position: 0.4; color: "transparent" }
-                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.6) }
-            }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: 24
-            color: "transparent"
-            border.width: 1
-            border.color: Theme.capsule
+            source: pictureLayer
+            margin: card.bleed
+            cornerRadius: 24
+            edgeWidth: AbyssSettings.powerMenuEdgeWidth
+            flame: AbyssSettings.powerMenuFlame / 100
+            animate: AbyssSettings.powerMenuAnimate
         }
 
         // swallows clicks on the card so they do not reach the backdrop

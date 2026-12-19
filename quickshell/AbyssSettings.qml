@@ -50,6 +50,9 @@ Singleton {
     property alias workspaceCount: adapter.workspaceCount
     property alias wallpaperPath: adapter.wallpaperPath
     property alias wallpaperFill: adapter.wallpaperFill
+    property alias powerMenuEdgeWidth: adapter.powerMenuEdgeWidth
+    property alias powerMenuFlame: adapter.powerMenuFlame
+    property alias powerMenuAnimate: adapter.powerMenuAnimate
     property alias popupWidth: adapter.popupWidth
     property alias popupGap: adapter.popupGap
     property alias wifiWeakPercent: adapter.wifiWeakPercent
@@ -114,6 +117,9 @@ Singleton {
             property int workspaceCount: 5
             property string wallpaperPath: ""
             property string wallpaperFill: "cover"
+            property int powerMenuEdgeWidth: 110
+            property int powerMenuFlame: 60
+            property bool powerMenuAnimate: true
             property int popupWidth: 220
             property int popupGap: 8
             property int wifiWeakPercent: 50
