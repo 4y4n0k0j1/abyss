@@ -47,6 +47,13 @@
   "capsuleRadius": 18,
   "powerMenuScale": 0.8,
   "powerMenuBlur": 0.35,
+  "orbSizePercent": 70,
+  "orbGrowMs": 700,
+  "orbMorph": 1.0,
+  "orbSpeed": 1,
+  "orbBackdrop": 0.3,
+  "orbAuraColor": "#8a2be2",
+  "orbRimColor": "#b36bff",
   "powerMenuImage": "~/.config/abyss/power-menu.jpg",
   "powerMenuConfirm": true
 }

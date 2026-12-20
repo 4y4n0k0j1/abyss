@@ -1,0 +1,272 @@
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+
+PanelWindow {
+    id: root
+
+    // 0 to 1, the window only exists while it is above 0
+    property real grow: AbyssOrb.open ? 1 : 0
+    Behavior on grow {
+        NumberAnimation {
+            duration: AbyssOrb.growMs
+            easing.type: Easing.InOutCubic
+        }
+    }
+
+    // letters in flight, capped so fast typing cannot flood the scene
+    property int flying: 0
+
+    visible: grow > 0
+    color: "transparent"
+    anchors { left: true; right: true; top: true; bottom: true }
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "abyss-orb"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: AbyssOrb.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    // one letter appears at a random angle, near or far, and is sucked into the orb
+    function spawnLetter(ch) {
+        if (flying >= 40)
+            return
+        const cx = stage.width / 2
+        const cy = stage.height / 2
+        const angle = Math.random() * 2 * Math.PI
+        const near = stage.diameter / 2 * (1.1 + Math.random() * 0.4)
+        const far = Math.hypot(stage.width, stage.height) / 2 * (0.5 + Math.random() * 0.4)
+        const dist = Math.random() < 0.5 ? near : far
+        const sx = Math.max(30, Math.min(stage.width - 30, cx + Math.cos(angle) * dist))
+        const sy = Math.max(30, Math.min(stage.height - 30, cy + Math.sin(angle) * dist))
+        const reach = stage.diameter * 0.12
+        const tx = cx + (Math.random() - 0.5) * reach
+        const ty = cy + (Math.random() - 0.5) * reach
+        const travel = Math.round(Math.min(1100, 420 + Math.hypot(sx - tx, sy - ty) * 0.6))
+        const letter = letterComponent.createObject(stage, {
+            text: ch,
+            fromX: sx,
+            fromY: sy,
+            toX: tx,
+            toY: ty,
+            spin: (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 180),
+            travelMs: travel,
+            z: 5
+        })
+        if (!letter)
+            return
+        flying++
+        letter.landed.connect(() => bump.restart())
+        letter.gone.connect(() => { flying-- })
+    }
+
+    function handleKey(event) {
+        if (event.key === Qt.Key_Escape) {
+            // first Esc clears what was typed, the next one closes the orb
+            if (AbyssOrb.query !== "")
+                AbyssOrb.query = ""
+            else
+                AbyssOrb.close()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Backspace) {
+            AbyssOrb.query = AbyssOrb.query.slice(0, -1)
+            event.accepted = true
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            const best = AbyssOrb.results[0]
+            if (best) {
+                AbyssApps.launch(best)
+                AbyssOrb.close()
+            }
+            event.accepted = true
+        } else if (event.text.length === 1 && event.text >= " " && event.text !== "\u007f"
+                   && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            if (AbyssOrb.query.length < 48) {
+                AbyssOrb.query += event.text
+                if (event.text !== " ")
+                    spawnLetter(event.text)
+            }
+            event.accepted = true
+        }
+    }
+
+    Component {
+        id: letterComponent
+        FlyingLetter {}
+    }
+
+    Item {
+        id: stage
+        anchors.fill: parent
+        focus: true
+        Keys.onPressed: (event) => root.handleKey(event)
+
+        // sphere diameter on screen
+        readonly property real diameter: height * AbyssOrb.sizePercent / 100
+        readonly property real startScale: Math.min(1, AbyssOrb.originSize / diameter)
+
+        // smoothstep of grow, so the move eases in and out
+        readonly property real moveP: root.grow * root.grow * (3 - 2 * root.grow)
+
+        // 0 to 1 bump each time a letter is swallowed
+        property real impact: 0
+        SequentialAnimation {
+            id: bump
+            NumberAnimation { target: stage; property: "impact"; to: 1; duration: 60 }
+            NumberAnimation { target: stage; property: "impact"; to: 0; duration: 280; easing.type: Easing.OutCubic }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: "black"
+            opacity: AbyssOrb.backdrop * root.grow
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: AbyssOrb.close()
+        }
+
+        OrbBody {
+            id: orb
+
+            // the base sphere fills 60 percent of this square, the rest is room for the halo and droplets
+            width: stage.diameter / 0.60
+            height: width
+            x: AbyssOrb.originX + (stage.width / 2 - AbyssOrb.originX) * stage.moveP - width / 2
+            y: AbyssOrb.originY + (stage.height / 2 - AbyssOrb.originY) * stage.moveP - height / 2
+            scale: (stage.startScale + (1 - stage.startScale) * root.grow) * (1 + 0.03 * stage.impact)
+            opacity: Math.min(1, root.grow * 4)
+            animate: root.visible
+            auraColor: AbyssOrb.auraColor
+            rimColor: AbyssOrb.rimColor
+            morph: AbyssOrb.morph
+            speed: AbyssOrb.speed
+        }
+
+        // the app matrix inside the orb, an icon only shows near the pointer or when it matches the search
+        Item {
+            id: matrix
+
+            // layout numbers, these move into settings later
+            readonly property int columns: 6
+            readonly property real side: stage.diameter * 0.60
+            readonly property real cell: side / columns
+            readonly property real iconSize: cell * 0.62
+            readonly property real spotRadius: cell * 2.2
+            readonly property real hoverGrow: 1.35
+
+            // most used apps normally, the best matches while something is typed
+            readonly property var items: AbyssOrb.query === "" ? AbyssApps.top : AbyssOrb.results.slice(0, columns * columns)
+
+            width: side
+            height: side
+            anchors.centerIn: parent
+
+            // appears once the orb has nearly finished growing
+            opacity: Math.max(0, Math.min(1, (root.grow - 0.75) / 0.25))
+            enabled: AbyssOrb.open
+
+            HoverHandler { id: hh }
+
+            // the spotlight trails the pointer a little and fades in and out
+            property real lightX: hh.point.position.x
+            property real lightY: hh.point.position.y
+            property real lightOn: hh.hovered ? 1 : 0
+            Behavior on lightX { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+            Behavior on lightY { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+            Behavior on lightOn { NumberAnimation { duration: 200 } }
+
+            // 1 while searching, every match is lit no matter where the pointer is
+            property real lit: AbyssOrb.query !== "" ? 1 : 0
+            Behavior on lit { NumberAnimation { duration: 180 } }
+
+            // clicks on the orb body must not close it
+            MouseArea { anchors.fill: parent }
+
+            // always 36 slots, a slot without an app is hidden, so typing never rebuilds them
+            Repeater {
+                model: matrix.columns * matrix.columns
+
+                delegate: Item {
+                    id: cellItem
+                    required property int index
+                    readonly property var entry: matrix.items[index]
+                    readonly property bool best: matrix.lit > 0.5 && index === 0
+
+                    // 0 far from the spotlight and 1 at its centre, eased with smoothstep
+                    readonly property real reveal: {
+                        const dx = x + width / 2 - matrix.lightX
+                        const dy = y + height / 2 - matrix.lightY
+                        const r = Math.max(0, 1 - Math.hypot(dx, dy) / matrix.spotRadius)
+                        return Math.max(matrix.lightOn * r * r * (3 - 2 * r), matrix.lit)
+                    }
+                    readonly property string iconSource: entry ? Quickshell.iconPath(entry.icon, true) : ""
+                    property real grown: area.containsMouse ? matrix.hoverGrow : (best ? 1.2 : 1)
+                    Behavior on grown { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+                    visible: entry !== undefined
+                    x: (index % matrix.columns) * matrix.cell
+                    y: Math.floor(index / matrix.columns) * matrix.cell
+                    width: matrix.cell
+                    height: matrix.cell
+                    opacity: reveal
+                    scale: (0.6 + 0.4 * reveal) * grown
+
+                    // ring around the app that Enter would launch
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: matrix.iconSize * 1.4
+                        height: width
+                        radius: width / 2
+                        color: "transparent"
+                        border.width: 2
+                        border.color: AbyssOrb.rimColor
+                        opacity: cellItem.best ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 150 } }
+                    }
+
+                    Image {
+                        anchors.centerIn: parent
+                        width: matrix.iconSize
+                        height: width
+                        source: (root.visible && matrix.iconSize > 0) ? cellItem.iconSource : ""
+                        sourceSize: Qt.size(width * 2, height * 2)
+                        asynchronous: true
+                        smooth: true
+                        visible: cellItem.iconSource !== "" && status !== Image.Error
+                    }
+
+                    // apps without an icon show their first letter
+                    Text {
+                        anchors.centerIn: parent
+                        visible: cellItem.iconSource === ""
+                        text: cellItem.entry ? cellItem.entry.name.charAt(0).toUpperCase() : ""
+                        color: Theme.text
+                        font.pixelSize: matrix.iconSize * 0.6
+                        font.weight: Font.DemiBold
+                    }
+
+                    MouseArea {
+                        id: area
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            AbyssApps.launch(cellItem.entry)
+                            AbyssOrb.close()
+                        }
+                    }
+                }
+            }
+        }
+
+        // search bar, slides up from below the screen edge as the orb grows
+        OrbSearchBar {
+            width: Math.min(520, stage.width * 0.6)
+            height: 48
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: stage.height - 28 - height + (1 - root.grow) * (height + 40)
+            opacity: root.grow
+            text: AbyssOrb.query
+            hint: AbyssOrb.query === "" ? "" : (AbyssOrb.results.length > 0 ? "Enter  " + AbyssOrb.results[0].name : "No match")
+        }
+    }
+}

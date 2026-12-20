@@ -61,6 +61,13 @@ Singleton {
 
     property alias powerMenuScale: adapter.powerMenuScale
     property alias powerMenuBlur: adapter.powerMenuBlur
+    property alias orbSizePercent: adapter.orbSizePercent
+    property alias orbGrowMs: adapter.orbGrowMs
+    property alias orbMorph: adapter.orbMorph
+    property alias orbSpeed: adapter.orbSpeed
+    property alias orbBackdrop: adapter.orbBackdrop
+    property alias orbAuraColor: adapter.orbAuraColor
+    property alias orbRimColor: adapter.orbRimColor
     property alias powerMenuImage: adapter.powerMenuImage
     property alias powerMenuConfirm: adapter.powerMenuConfirm
 
@@ -128,6 +135,13 @@ Singleton {
             
             property real powerMenuScale: 0.8
             property real powerMenuBlur: 0.35
+            property real orbSizePercent: 70
+            property int orbGrowMs: 700
+            property real orbMorph: 1.0
+            property int orbSpeed: 1
+            property real orbBackdrop: 0.3
+            property string orbAuraColor: "#8a2be2"
+            property string orbRimColor: "#b36bff"
             property string powerMenuImage: "~/.config/abyss/power-menu.jpg"
             property bool powerMenuConfirm: true
              

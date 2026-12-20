@@ -40,6 +40,15 @@ ShellRoot {
 
     PowerMenu {}
 
+    OrbWindow {}
+
+    IpcHandler {
+        target: "orb"
+        function toggle(): void { AbyssOrb.toggle() }
+        function open(): void { AbyssOrb.show() }
+        function close(): void { AbyssOrb.close() }
+    }
+
 
     PanelWindow {
         id: island
@@ -102,6 +111,26 @@ ShellRoot {
         readonly property real growth: 1 + (AbyssSettings.hoverScale - 1) * hover
         readonly property real pillW: basePillW * growth
         readonly property real pillH: basePillH * growth
+
+        // pill centre in screen coordinates, the orb leaves from here
+        // the bindings read shape directly because they cannot see properties of the window
+        Binding {
+            target: AbyssOrb
+            property: "originX"
+            value: {
+                shape.x; shape.width
+                return shape.mapToItem(null, shape.width / 2, shape.height / 2).x
+            }
+        }
+        Binding {
+            target: AbyssOrb
+            property: "originY"
+            value: {
+                shape.y; shape.height
+                return shape.mapToItem(null, shape.width / 2, shape.height / 2).y
+            }
+        }
+        Binding { target: AbyssOrb; property: "originSize"; value: shape.width }
 
         anchors {
             left: true

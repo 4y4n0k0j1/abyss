@@ -98,6 +98,12 @@ ColumnLayout {
                 font.weight: Font.DemiBold
                 opacity: battery.glow
             }
+
+            OrbIcon {
+                Layout.alignment: Qt.AlignCenter
+                Layout.columnSpan: root.wide ? 2 : 1
+                size: root.iconPx
+            }
         }
     }
 
