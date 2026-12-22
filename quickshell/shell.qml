@@ -60,8 +60,9 @@ ShellRoot {
         property string popup: ""
         property real popupY: 0
 
-        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered || brightnessPopup.hovered
-        readonly property real popupX: shape.x + shape.width + AbyssSettings.popupGap
+        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered || bluetoothPopup.hovered || brightnessPopup.hovered
+        readonly property real popupX: Math.min(shape.x + shape.width + AbyssSettings.popupGap,
+            AbyssSettings.edgeGap + basePillW * AbyssSettings.hoverScale + AbyssSettings.popupGap)
 
         // vertically centered on the icon that opened it, kept inside the screen
         function popupTop(h) {
@@ -142,8 +143,10 @@ ShellRoot {
         // the extra width is transparent room for popups, input is limited by the mask below
         implicitWidth: barW + AbyssSettings.popupGap + AbyssSettings.popupWidth
         color: "transparent"
-        exclusionMode: (AbyssSettings.pushWindows && pinned) ? ExclusionMode.Normal : ExclusionMode.Ignore
-        exclusiveZone: barW
+        // 4 is mango's gappoh, which it adds after this zone
+        exclusiveZone: (AbyssSettings.pushWindows && pinned) ? barW
+            : Math.round(AbyssSettings.edgeGap + basePillW * AbyssSettings.hoverScale
+                + AbyssSettings.popupGap) - 4
         WlrLayershell.namespace: "abyss-island"
         WlrLayershell.keyboardFocus: AbyssNetwork.pending ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -156,6 +159,9 @@ ShellRoot {
                 },
                 Region {
                     item: networkPopup.opened ? networkPopup : null
+                },
+                Region {
+                    item: bluetoothPopup.opened ? bluetoothPopup : null
                 },
                 Region {
                     item: brightnessPopup.opened ? brightnessPopup : null
@@ -181,7 +187,7 @@ ShellRoot {
             GradientPill {
                 anchors.fill: parent
                 fadeWidth: AbyssSettings.fadeWidth
-                curve: AbyssSettings.gradientCurve + (AbyssSettings.hoverCurve - AbyssSettings.gradientCurve) * island.hover
+                curve: (AbyssSettings.gradientCurve + (AbyssSettings.hoverCurve - AbyssSettings.gradientCurve) * island.hover) * (1 - island.expand) + AbyssSettings.barCurve * island.expand
                 coreAlpha: AbyssSettings.coreOpacity
                 edgeAlpha: AbyssSettings.edgeOpacity
                 barMix: island.expand
@@ -289,6 +295,13 @@ ShellRoot {
         NetworkPopup {
             id: networkPopup
             opened: island.popup === "network"
+            x: island.popupX
+            y: island.popupTop(height)
+        }
+
+        BluetoothPopup {
+            id: bluetoothPopup
+            opened: island.popup === "bluetooth"
             x: island.popupX
             y: island.popupTop(height)
         }

@@ -58,7 +58,10 @@ ColumnLayout {
 
             StatusIcon {
                 Layout.alignment: Qt.AlignCenter
+                id: btIcon
                 name: "bluetooth"
+                color: AbyssBluetooth.tone
+                onClicked: root.popupRequested("bluetooth", btIcon)
                 size: root.iconPx
             }
 

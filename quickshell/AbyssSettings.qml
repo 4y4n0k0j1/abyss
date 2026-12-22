@@ -14,6 +14,7 @@ Singleton {
     property alias coreOpacity: adapter.coreOpacity
     property alias edgeOpacity: adapter.edgeOpacity
     property alias gradientCurve: adapter.gradientCurve
+    property alias barCurve: adapter.barCurve
     property alias barWidthFactor: adapter.barWidthFactor
     property alias hoverScale: adapter.hoverScale
     property alias hoverCurve: adapter.hoverCurve
@@ -89,6 +90,7 @@ Singleton {
             property real coreOpacity: 1.0
             property real edgeOpacity: 0.0
             property real gradientCurve: 1.4
+            property real barCurve: 0.7
             property real barWidthFactor: 2.5
             property real hoverScale: 1.2
             property real hoverCurve: 0.9

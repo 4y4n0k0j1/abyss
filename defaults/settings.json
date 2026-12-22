@@ -6,6 +6,7 @@
   "coreOpacity": 1.0,
   "edgeOpacity": 0.0,
   "gradientCurve": 1.4,
+  "barCurve": 0.7,
   "barWidthFactor": 2.5,
   "hoverScale": 1.2,
   "hoverCurve": 0.9,
