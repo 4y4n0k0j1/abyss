@@ -23,6 +23,23 @@ Singleton {
         : !powered ? "Off"
         : connectedCount > 0 ? connectedCount + " connected" : "Not connected"
 
+    readonly property bool scanning: adapter ? adapter.discovering : false
+
+    // unnamed devices are skipped, they would only show as addresses
+    readonly property var nearby: Bluetooth.devices.values
+        .filter(d => d && !d.paired && d.deviceName !== "")
+
+    function setScanning(value) {
+        if (adapter && powered)
+            adapter.discovering = value === true
+    }
+
+    Timer {
+        interval: 30000
+        running: root.scanning
+        onTriggered: root.setScanning(false)
+    }
+
     function setPowered(value) {
         if (adapter)
             adapter.enabled = value === true

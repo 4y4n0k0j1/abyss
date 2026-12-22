@@ -60,7 +60,7 @@ ShellRoot {
         property string popup: ""
         property real popupY: 0
 
-        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered || bluetoothPopup.hovered || brightnessPopup.hovered
+        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered || bluetoothPopup.hovered || brightnessPopup.hovered || batteryPopup.hovered
         readonly property real popupX: Math.min(shape.x + shape.width + AbyssSettings.popupGap,
             AbyssSettings.edgeGap + basePillW * AbyssSettings.hoverScale + AbyssSettings.popupGap)
 
@@ -148,7 +148,7 @@ ShellRoot {
             : Math.round(AbyssSettings.edgeGap + basePillW * AbyssSettings.hoverScale
                 + AbyssSettings.popupGap) - 4
         WlrLayershell.namespace: "abyss-island"
-        WlrLayershell.keyboardFocus: AbyssNetwork.pending ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: (AbyssNetwork.pending || AbyssPairing.prompt === "pin" || AbyssPairing.prompt === "passkey") ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         // only the visible shapes take mouse input, the rest of the window is click-through
         mask: Region {
@@ -165,6 +165,9 @@ ShellRoot {
                 },
                 Region {
                     item: brightnessPopup.opened ? brightnessPopup : null
+                },
+                Region {
+                    item: batteryPopup.opened ? batteryPopup : null
                 }
             ]
         }
@@ -172,7 +175,7 @@ ShellRoot {
         // closes a popup when the pointer has been away from the bar and the popups for a moment
         Timer {
             interval: 700
-            running: island.popup !== "" && !island.pointerNear && !AbyssNetwork.pending
+            running: island.popup !== "" && !island.pointerNear && !AbyssNetwork.pending && !AbyssPairing.busy
             onTriggered: island.popup = ""
         }
 
@@ -302,6 +305,13 @@ ShellRoot {
         BluetoothPopup {
             id: bluetoothPopup
             opened: island.popup === "bluetooth"
+            x: island.popupX
+            y: island.popupTop(height)
+        }
+
+        BatteryPopup {
+            id: batteryPopup
+            opened: island.popup === "battery"
             x: island.popupX
             y: island.popupTop(height)
         }

@@ -80,6 +80,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignCenter
                 iconPx: root.iconPx
                 showPercent: false
+                onClicked: root.popupRequested("battery", battery)
             }
 
             BrightnessIcon {
@@ -91,6 +92,12 @@ ColumnLayout {
 
             Text {
                 id: percent
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.popupRequested("battery", percent)
+                }
                 visible: root.wide
                 Layout.alignment: Qt.AlignCenter
                 Layout.preferredWidth: percentSample.advanceWidth
