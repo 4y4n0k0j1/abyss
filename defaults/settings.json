@@ -22,6 +22,7 @@
   "batteryLowPercent": 20,
   "batteryCriticalPercent": 10,
   "batteryPulse": true,
+  "powerAutoSwitch": true,
   "locationQuery": "Blantyre",
   "ipFallback": true,
   "temperatureUnit": "celsius",

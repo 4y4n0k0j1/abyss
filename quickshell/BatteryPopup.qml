@@ -4,27 +4,8 @@ import QtQuick.Layouts
 PopupFrame {
     id: popup
 
-    component StatRow: RowLayout {
-        property string label
-        property string value
-        property color tone: Theme.text
-
-        Layout.fillWidth: true
-
-        Text {
-            Layout.fillWidth: true
-            text: parent.label
-            color: Theme.muted
-            font.pixelSize: 12
-        }
-
-        Text {
-            text: parent.value
-            color: parent.tone
-            font.pixelSize: 12
-            font.weight: Font.DemiBold
-        }
-    }
+    property string openCell: ""
+    onOpenedChanged: if (!opened) openCell = ""
 
     RowLayout {
         Layout.fillWidth: true
@@ -72,5 +53,28 @@ PopupFrame {
     StatRow {
         label: "Power"
         value: AbyssBattery.watts > 0 ? AbyssBattery.watts.toFixed(1) + " W" : "Idle"
+    }
+
+    ModeSwitcher {}
+
+    Text {
+        Layout.fillWidth: true
+        text: AbyssPowerAuto.summary
+        color: Theme.muted
+        font.pixelSize: 11
+        wrapMode: Text.WordWrap
+    }
+
+    Repeater {
+        model: AbyssBattery.cells
+
+        BatteryCell {
+            required property var modelData
+            required property int index
+            dev: modelData
+            title: "Battery " + (index + 1)
+            expanded: popup.openCell === modelData.nativePath
+            onToggled: popup.openCell = expanded ? "" : modelData.nativePath
+        }
     }
 }

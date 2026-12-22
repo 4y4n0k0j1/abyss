@@ -30,6 +30,7 @@ Singleton {
     property alias batteryLowPercent: adapter.batteryLowPercent
     property alias batteryCriticalPercent: adapter.batteryCriticalPercent
     property alias batteryPulse: adapter.batteryPulse
+    property alias powerAutoSwitch: adapter.powerAutoSwitch
     property alias locationQuery: adapter.locationQuery
     property alias ipFallback: adapter.ipFallback
     property alias temperatureUnit: adapter.temperatureUnit
@@ -106,6 +107,7 @@ Singleton {
             property int batteryLowPercent: 20
             property int batteryCriticalPercent: 10
             property bool batteryPulse: true
+            property bool powerAutoSwitch: true
             property string locationQuery: "Lilongwe"
             property bool ipFallback: true
             property string temperatureUnit: "celsius"
