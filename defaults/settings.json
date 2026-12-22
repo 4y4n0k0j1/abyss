@@ -54,6 +54,7 @@
   "orbBackdrop": 0.3,
   "orbAuraColor": "#8a2be2",
   "orbRimColor": "#b36bff",
+  "orbFillQuality": 0.5,
   "powerMenuImage": "~/.config/abyss/power-menu.jpg",
   "powerMenuConfirm": true
 }

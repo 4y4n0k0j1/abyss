@@ -68,6 +68,7 @@ Singleton {
     property alias orbBackdrop: adapter.orbBackdrop
     property alias orbAuraColor: adapter.orbAuraColor
     property alias orbRimColor: adapter.orbRimColor
+    property alias orbFillQuality: adapter.orbFillQuality
     property alias powerMenuImage: adapter.powerMenuImage
     property alias powerMenuConfirm: adapter.powerMenuConfirm
 
@@ -142,6 +143,7 @@ Singleton {
             property real orbBackdrop: 0.3
             property string orbAuraColor: "#8a2be2"
             property string orbRimColor: "#b36bff"
+            property real orbFillQuality: 0.5
             property string powerMenuImage: "~/.config/abyss/power-menu.jpg"
             property bool powerMenuConfirm: true
              

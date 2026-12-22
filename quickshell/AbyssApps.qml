@@ -115,10 +115,6 @@ Singleton {
         return scored.map(x => x.entry)
     }
 
-    function debugTop(n) {
-        return "apps " + all.length + "\n" + top.slice(0, n).map(e => e.name + " (" + (counts[e.id] || 0) + ")").join("\n")
-    }
-
     // a directory only you can enter, so the launch history is not readable by other users
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", "-m", "700", stateDir])
 

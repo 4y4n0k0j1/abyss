@@ -47,6 +47,7 @@ ShellRoot {
         function toggle(): void { AbyssOrb.toggle() }
         function open(): void { AbyssOrb.show() }
         function close(): void { AbyssOrb.close() }
+        function fill(): void { AbyssOrb.toggleFill() }
     }
 
 

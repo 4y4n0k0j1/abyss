@@ -9,6 +9,10 @@ Singleton {
     // true while the orb should be on screen
     property bool open: false
 
+    // true when the orb has spread over the whole screen
+    property bool fill: false
+    readonly property int fillMs: 900
+
     // what has been typed while the orb is open, it starts empty every time
     property string query: ""
     readonly property var results: AbyssApps.search(query)
@@ -27,13 +31,31 @@ Singleton {
     readonly property real backdrop: Math.max(0, Math.min(0.9, AbyssSettings.orbBackdrop))
     readonly property string auraColor: AbyssSettings.orbAuraColor
     readonly property string rimColor: AbyssSettings.orbRimColor
+    readonly property real fillQuality: Math.max(0.25, Math.min(1, AbyssSettings.orbFillQuality))
 
+    // the floating orb
     function toggle() {
-        open = !open
+        if (open) {
+            close()
+        } else {
+            fill = false
+            open = true
+        }
     }
 
     function show() {
+        fill = false
         open = true
+    }
+
+    // closed opens in fill mode, floating switches to fill, fill closes
+    function toggleFill() {
+        if (open && fill) {
+            close()
+        } else {
+            fill = true
+            open = true
+        }
     }
 
     function close() {

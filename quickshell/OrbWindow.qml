@@ -5,7 +5,7 @@ import QtQuick
 PanelWindow {
     id: root
 
-    // 0 to 1, the window only exists while it is above 0
+    // 0 to 1, the orb growing from the pill to the middle of the screen
     property real grow: AbyssOrb.open ? 1 : 0
     Behavior on grow {
         NumberAnimation {
@@ -14,10 +14,20 @@ PanelWindow {
         }
     }
 
+    // 0 to 1, the dark spreading from the orb over the whole screen
+    property real fillP: (AbyssOrb.open && AbyssOrb.fill && grow > 0.6) ? 1 : 0
+    Behavior on fillP {
+        NumberAnimation {
+            duration: AbyssOrb.fillMs
+            easing.type: Easing.InOutCubic
+        }
+    }
+
     // letters in flight, capped so fast typing cannot flood the scene
     property int flying: 0
 
-    visible: grow > 0
+    // the window exists until both the orb and the dark have fully gone
+    visible: grow > 0 || fillP > 0
     color: "transparent"
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
@@ -66,6 +76,9 @@ PanelWindow {
             else
                 AbyssOrb.close()
             event.accepted = true
+        } else if (event.key === Qt.Key_Tab) {
+            AbyssOrb.fill = !AbyssOrb.fill
+            event.accepted = true
         } else if (event.key === Qt.Key_Backspace) {
             AbyssOrb.query = AbyssOrb.query.slice(0, -1)
             event.accepted = true
@@ -80,7 +93,8 @@ PanelWindow {
                    && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
             if (AbyssOrb.query.length < 48) {
                 AbyssOrb.query += event.text
-                if (event.text !== " ")
+                // letters only fly into the floating orb
+                if (event.text !== " " && fillP < 0.5)
                     spawnLetter(event.text)
             }
             event.accepted = true
@@ -124,6 +138,20 @@ PanelWindow {
             onClicked: AbyssOrb.close()
         }
 
+        // the dark that spreads from the orb in fill mode, it starts at the orb's own radius
+        OrbFill {
+            id: fillBg
+            anchors.fill: parent
+            reveal: root.fillP
+            startR: (stage.diameter / 2) / Math.max(1, stage.height)
+        }
+
+        // in fill mode a click on the background must not close anything
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.fillP > 0.3
+        }
+
         OrbBody {
             id: orb
 
@@ -133,8 +161,10 @@ PanelWindow {
             x: AbyssOrb.originX + (stage.width / 2 - AbyssOrb.originX) * stage.moveP - width / 2
             y: AbyssOrb.originY + (stage.height / 2 - AbyssOrb.originY) * stage.moveP - height / 2
             scale: (stage.startScale + (1 - stage.startScale) * root.grow) * (1 + 0.03 * stage.impact)
-            opacity: Math.min(1, root.grow * 4)
-            animate: root.visible
+
+            // the orb fades out while the dark passes over it and stops animating once it is covered
+            opacity: Math.min(1, root.grow * 4) * (1 - Math.max(0, Math.min(1, (root.fillP - 0.1) / 0.45)))
+            animate: root.visible && root.fillP < 0.6
             auraColor: AbyssOrb.auraColor
             rimColor: AbyssOrb.rimColor
             morph: AbyssOrb.morph
@@ -160,9 +190,9 @@ PanelWindow {
             height: side
             anchors.centerIn: parent
 
-            // appears once the orb has nearly finished growing
-            opacity: Math.max(0, Math.min(1, (root.grow - 0.75) / 0.25))
-            enabled: AbyssOrb.open
+            // appears once the orb has nearly finished growing and goes when the dark spreads
+            opacity: Math.max(0, Math.min(1, (root.grow - 0.75) / 0.25)) * Math.max(0, 1 - root.fillP * 2.5)
+            enabled: AbyssOrb.open && root.fillP < 0.2
 
             HoverHandler { id: hh }
 
@@ -227,7 +257,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         width: matrix.iconSize
                         height: width
-                        source: (root.visible && matrix.iconSize > 0) ? cellItem.iconSource : ""
+                        source: (root.visible && root.fillP < 0.5 && matrix.iconSize > 0) ? cellItem.iconSource : ""
                         sourceSize: Qt.size(width * 2, height * 2)
                         asynchronous: true
                         smooth: true
@@ -255,6 +285,22 @@ PanelWindow {
                         }
                     }
                 }
+            }
+        }
+
+        // every app as a big icon with its name, shown in fill mode
+        OrbGrid {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 56
+            width: Math.min(stage.width * 0.86, 1180)
+            height: stage.height - 56 - 48 - 28 - 32
+            active: root.fillP > 0.6
+            // the apps turn a little see-through while the eyes show, so the eyes read clearly
+            opacity: Math.max(0, Math.min(1, (root.fillP - 0.6) / 0.4)) * (1 - 0.4 * fillBg.eyes)
+            apps: AbyssOrb.query === "" ? AbyssApps.all : AbyssOrb.results
+            onChosen: (entry) => {
+                AbyssApps.launch(entry)
+                AbyssOrb.close()
             }
         }
 
