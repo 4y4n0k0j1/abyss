@@ -10,6 +10,12 @@ Singleton {
     property var history: []
     property bool dnd: false
     property int serial: 0
+
+    function clear() {
+        for (const item of root.history)
+            if (item.live) item.live.dismiss()
+        root.history = []
+    }
     readonly property int maxItems: 50
     signal arrived(var item)
 

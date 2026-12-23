@@ -109,6 +109,12 @@ ColumnLayout {
                 opacity: battery.glow
             }
 
+            DashboardIcon {
+                Layout.alignment: Qt.AlignCenter
+                Layout.columnSpan: root.wide ? 2 : 1
+                size: root.iconPx
+            }
+
             OrbIcon {
                 Layout.alignment: Qt.AlignCenter
                 Layout.columnSpan: root.wide ? 2 : 1

@@ -326,5 +326,7 @@ ShellRoot {
 
     NotificationToasts {}
 
+    Dashboard {}
+
     Wallpaper {}
 }
