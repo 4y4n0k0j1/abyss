@@ -14,8 +14,8 @@ Singleton {
     readonly property var actions: [
         { label: "Shut down", icon: "session-shutdown", risky: true,  command: ["systemctl", "poweroff"] },
         { label: "Restart",   icon: "session-restart",  risky: true,  command: ["systemctl", "reboot"] },
-        { label: "Lock",      icon: "session-lock",     risky: false, command: ["swaylock"] },
-        { label: "Suspend",   icon: "session-suspend",  risky: false, command: ["systemctl", "suspend"] },
+        { label: "Lock",      icon: "session-lock",     risky: false, command: [Quickshell.env("HOME") + "/.local/bin/abyss-lock"] },
+        { label: "Suspend",   icon: "session-suspend",  risky: false, command: [Quickshell.env("HOME") + "/.local/bin/abyss-lock", "suspend"] },
         { label: "Log out",   icon: "session-logout",   risky: true,  command: ["mmsg", "dispatch", "quit"] }
     ]
 

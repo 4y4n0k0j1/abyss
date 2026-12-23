@@ -328,5 +328,7 @@ ShellRoot {
 
     Dashboard {}
 
+    IdleManager {}
+
     Wallpaper {}
 }

@@ -24,6 +24,8 @@
   "batteryPulse": true,
   "powerAutoSwitch": true,
   "ecoAutoPercent": 20,
+  "idleScreenOffSeconds": 180,
+  "idleLockSeconds": 300,
   "locationQuery": "Blantyre",
   "ipFallback": true,
   "temperatureUnit": "celsius",

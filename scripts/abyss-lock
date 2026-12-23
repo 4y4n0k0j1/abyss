@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+then="${1:-}"
+
+suspend_if_asked() {
+    [ "$then" = "suspend" ] && systemctl suspend
+}
+
+exec 9>"${XDG_RUNTIME_DIR:?}/abyss-lock.lock"
+if ! flock -n 9; then
+    suspend_if_asked
+    exit 0
+fi
+
+ABYSS_LOCK_THEN="$then" qs -p "$HOME/abyss/quickshell/lock.qml" && exit 0
+swaylock -f -c 000000 && suspend_if_asked
