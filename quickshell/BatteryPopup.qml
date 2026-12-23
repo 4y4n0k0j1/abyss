@@ -55,6 +55,8 @@ PopupFrame {
         value: AbyssBattery.watts > 0 ? AbyssBattery.watts.toFixed(1) + " W" : "Idle"
     }
 
+    EcoToggle {}
+
     ModeSwitcher {}
 
     Text {

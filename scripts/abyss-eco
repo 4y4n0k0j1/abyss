@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -u
+umask 077
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/abyss"
+state="$state_dir/eco.state"
+mango="$HOME/.config/mango/abyss-eco.conf"
+
+eco_on() {
+    # a second "on" would save the eco values over the real ones
+    [ -e "$state" ] && { echo "already on"; return 0; }
+    mkdir -p "$state_dir"
+
+    local profile level bt wifi max cap
+    profile=$(powerprofilesctl get)
+    level=$(brightnessctl -c backlight get)
+    max=$(brightnessctl -c backlight max)
+    bt=$(bluetoothctl show | awk '/Powered:/ {print $2; exit}')
+    wifi=$(nmcli radio wifi)
+    echo "$profile $level ${bt:-no} $wifi" > "$state"
+
+    powerprofilesctl set power-saver
+    cap=$((max * 15 / 100))
+    [ "$level" -gt "$cap" ] && brightnessctl -q -c backlight set "$cap"
+    [ -z "$(bluetoothctl devices Connected)" ] && bluetoothctl power off >/dev/null
+    [ "${1:-}" = "wifi-off" ] && nmcli radio wifi off
+    printf 'blur=0\nanimations=0\n' > "$mango"
+    mmsg dispatch reload_config
+}
+
+eco_off() {
+    [ -e "$state" ] || { echo "already off"; return 0; }
+    local profile level bt wifi
+    read -r profile level bt wifi < "$state"
+
+    powerprofilesctl set "$profile"
+    brightnessctl -q -c backlight set "$level"
+    [ "$bt" = "yes" ] && bluetoothctl power on >/dev/null
+    [ "$wifi" = "enabled" ] && nmcli radio wifi on
+    : > "$mango"
+    mmsg dispatch reload_config
+    rm -f "$state"
+}
+
+case "${1:-}" in
+    on) eco_on "${2:-}" ;;
+    off) eco_off ;;
+    status) [ -e "$state" ] && echo on || echo off ;;
+    *) echo "usage: abyss-eco on [wifi-off] | off | status" >&2; exit 2 ;;
+esac

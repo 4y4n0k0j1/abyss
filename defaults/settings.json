@@ -23,6 +23,7 @@
   "batteryCriticalPercent": 10,
   "batteryPulse": true,
   "powerAutoSwitch": true,
+  "ecoAutoPercent": 20,
   "locationQuery": "Blantyre",
   "ipFallback": true,
   "temperatureUnit": "celsius",
