@@ -30,6 +30,15 @@ PanelWindow {
         return /^[A-Za-z0-9_.-]+$/.test(icon) ? Quickshell.iconPath(icon, true) : ""
     }
 
+    function run(uid, id) {
+        const entry = AbyssNotifications.history.find(h => h.uid === uid)
+        if (!entry || !entry.live)
+            return
+        const action = entry.live.actions.find(a => a.identifier === id)
+        if (action)
+            action.invoke()
+    }
+
     ListModel {
         id: toasts
     }
@@ -37,8 +46,18 @@ PanelWindow {
     Connections {
         target: AbyssNotifications
         function onArrived(item) {
-            toasts.append({ app: item.app, summary: item.summary, body: item.body, icon: item.icon,
-                image: item.image, critical: item.critical, timeout: item.timeout })
+            let count = 1
+            for (let i = 0; i < toasts.count; i++) {
+                const t = toasts.get(i)
+                if (t.app === item.app && t.critical === item.critical) {
+                    count = t.count + 1
+                    toasts.remove(i)
+                    break
+                }
+            }
+            toasts.append({ uid: item.uid, count: count, app: item.app, summary: item.summary,
+                body: item.body, icon: item.icon, image: item.image, critical: item.critical,
+                timeout: item.timeout })
             if (toasts.count > 4)
                 toasts.remove(0)
         }
@@ -63,6 +82,10 @@ PanelWindow {
                 required property string image
                 required property bool critical
                 required property int timeout
+                required property int uid
+                required property int count
+                readonly property var entry: AbyssNotifications.history.find(h => h.uid === uid)
+                readonly property var actions: entry ? entry.actions : []
 
                 width: column.width
                 height: row.implicitHeight + 24
@@ -91,7 +114,12 @@ PanelWindow {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: toasts.remove(card.index)
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.LeftButton)
+                            root.run(card.uid, "default")
+                        toasts.remove(card.index)
+                    }
                 }
 
                 RowLayout {
@@ -134,7 +162,7 @@ PanelWindow {
 
                         Text {
                             Layout.fillWidth: true
-                            text: card.app
+                            text: card.count > 1 ? card.app + "  ·  " + card.count : card.app
                             textFormat: Text.PlainText
                             color: Theme.muted
                             font.pixelSize: 11
@@ -159,6 +187,44 @@ PanelWindow {
                             wrapMode: Text.Wrap
                             maximumLineCount: 3
                             elide: Text.ElideRight
+                        }
+                        Flow {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            spacing: 6
+
+                            Repeater {
+                                model: card.actions.filter(a => a.id !== "default")
+
+                                Rectangle {
+                                    id: button
+                                    required property var modelData
+                                    width: caption.implicitWidth + 20
+                                    height: 26
+                                    radius: 13
+                                    color: area.containsMouse ? Theme.track : Theme.capsule
+
+                                    Text {
+                                        id: caption
+                                        anchors.centerIn: parent
+                                        text: button.modelData.text
+                                        textFormat: Text.PlainText
+                                        color: Theme.text
+                                        font.pixelSize: 12
+                                    }
+
+                                    MouseArea {
+                                        id: area
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            root.run(card.uid, button.modelData.id)
+                                            toasts.remove(card.index)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

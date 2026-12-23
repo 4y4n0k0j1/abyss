@@ -9,6 +9,7 @@ Singleton {
 
     property var history: []
     property bool dnd: false
+    property int serial: 0
     readonly property int maxItems: 50
     signal arrived(var item)
 
@@ -34,6 +35,7 @@ Singleton {
         onNotification: n => {
             n.tracked = true
             const item = {
+                uid: ++root.serial,
                 app: root.clean(n.appName, 40) || "Unknown",
                 summary: root.clean(n.summary, 120),
                 body: root.clean(n.body, 500),
@@ -41,7 +43,7 @@ Singleton {
                 image: root.localImage(n.image),
                 critical: n.urgency === NotificationUrgency.Critical,
                 timeout: n.expireTimeout,
-                actions: n.actions.slice(0, 3).map(a => ({ id: a.identifier, text: root.clean(a.text, 24) })),
+                actions: n.actions.slice(0, 4).map(a => ({ id: a.identifier, text: root.clean(a.text, 24) })),
                 time: Date.now(),
                 live: n
             }
