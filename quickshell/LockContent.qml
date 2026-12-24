@@ -82,10 +82,14 @@ Rectangle {
         }
     }
 
-    Column {
+    DayRing {
         x: side.width + (parent.width - side.width - width) / 2
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 6
+        date: clock.date
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 6
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -101,6 +105,7 @@ Rectangle {
             color: Theme.muted
             font.pixelSize: 20
         }
+    }
     }
 
     Text {

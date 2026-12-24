@@ -3,7 +3,7 @@
  width="512.000000" height="512.000000" viewBox="0 0 512.000000 512.000000"
  preserveAspectRatio="xMidYMid meet">
 <g transform="translate(0.000000,512.000000) scale(0.100000,-0.100000)"
-fill="#ffffff" stroke="none">
+fill="#ffffff" stroke="#ffffff" stroke-width="130" stroke-linejoin="round">
 <path d="M2385 4684 c-138 -18 -262 -50 -380 -97 -427 -173 -767 -558 -885
 -1004 -39 -147 -50 -234 -50 -408 l0 -171 -37 -13 c-354 -121 -601 -399 -696
 -781 -14 -58 -14 -371 1 -430 30 -125 47 -173 104 -284 41 -82 95 -161 157

@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import QtQuick
 
 Singleton {
@@ -132,6 +133,7 @@ Singleton {
         var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2)
             + "&longitude=" + lon.toFixed(2)
             + "&current=temperature_2m,weather_code,is_day"
+            + "&daily=sunrise,sunset&forecast_days=1"
             + "&timezone=auto"
             + "&temperature_unit=" + unit
         getJson(url,
@@ -147,12 +149,32 @@ Singleton {
                 code = Math.max(0, Math.min(99, Math.round(c)))
                 ready = true
                 failures = 0
+                saveSun(d.daily)
                 retry.interval = refreshMs()
                 retry.restart()
             },
             function (why) {
                 fail(why)
             })
+    }
+
+    function clockMinutes(list) {
+        var m = /T(\d\d):(\d\d)/.exec(String(list && list[0]))
+        return m ? Number(m[1]) * 60 + Number(m[2]) : -1
+    }
+
+    function saveSun(daily) {
+        if (!daily)
+            return
+        sunFile.setText(JSON.stringify({
+            sunrise: clockMinutes(daily.sunrise),
+            sunset: clockMinutes(daily.sunset)
+        }))
+    }
+
+    FileView {
+        id: sunFile
+        path: Quickshell.env("HOME") + "/.cache/abyss/sun.json"
     }
 
     function fail(why) {
@@ -186,5 +208,8 @@ Singleton {
         }
     }
 
-    Component.onCompleted: resolveLocation()
+    Component.onCompleted: {
+        Quickshell.execDetached(["mkdir", "-p", "-m", "700", Quickshell.env("HOME") + "/.cache/abyss"])
+        resolveLocation()
+    }
 }
