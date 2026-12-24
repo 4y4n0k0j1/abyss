@@ -122,6 +122,19 @@ Rectangle {
         failures: root.auth.failures || []
     }
 
+    LockWeather {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.margins: 20
+    }
+
+    LockNote {
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: 20
+        anchors.bottomMargin: 48
+    }
+
     Text {
         anchors.right: parent.right
         anchors.bottom: parent.bottom

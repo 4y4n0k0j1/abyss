@@ -41,6 +41,11 @@ ShellRoot {
     PowerMenu {}
 
     OrbWindow {}
+    NotePopup {}
+    IpcHandler {
+        target: "note"
+        function toggle(): void { AbyssNote.open = !AbyssNote.open }
+    }
 
     IpcHandler {
         target: "orb"

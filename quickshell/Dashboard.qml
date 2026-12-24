@@ -7,7 +7,7 @@ PanelWindow {
     id: root
 
     implicitWidth: 420
-    implicitHeight: 660
+    implicitHeight: 720
     visible: AbyssDashboard.open
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -149,6 +149,10 @@ PanelWindow {
             }
 
             IntruderSection {
+                Layout.fillWidth: true
+            }
+
+            NoteEditor {
                 Layout.fillWidth: true
             }
 

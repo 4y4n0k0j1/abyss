@@ -133,7 +133,7 @@ Singleton {
         var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2)
             + "&longitude=" + lon.toFixed(2)
             + "&current=temperature_2m,weather_code,is_day"
-            + "&daily=sunrise,sunset&forecast_days=1"
+            + "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&forecast_days=1&hourly=precipitation_probability&forecast_hours=3"
             + "&timezone=auto"
             + "&temperature_unit=" + unit
         getJson(url,
@@ -150,6 +150,7 @@ Singleton {
                 ready = true
                 failures = 0
                 saveSun(d.daily)
+                saveWeather(d.daily, d.hourly)
                 retry.interval = refreshMs()
                 retry.restart()
             },
@@ -175,6 +176,26 @@ Singleton {
     FileView {
         id: sunFile
         path: Quickshell.env("HOME") + "/.cache/abyss/sun.json"
+    }
+
+    function saveWeather(daily, hourly) {
+        weatherFile.setText(JSON.stringify({
+            temperature: temperature,
+            code: code,
+            day: isDay,
+            condition: condition,
+            place: place,
+            high: Number(daily && daily.temperature_2m_max && daily.temperature_2m_max[0]),
+            low: Number(daily && daily.temperature_2m_min && daily.temperature_2m_min[0]),
+            rain: Math.min(100, Math.max(0, ...((hourly && hourly.precipitation_probability) || []).map(Number).filter(isFinite))),
+            saved: Date.now()
+        }))
+    }
+
+    FileView {
+        id: weatherFile
+        path: Quickshell.env("HOME") + "/.cache/abyss/weather.json"
+        preload: false
     }
 
     function fail(why) {
