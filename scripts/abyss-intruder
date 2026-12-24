@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -eu
+umask 077
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/abyss/intruders"
+mkdir -p "$dir"
+shopt -s nullglob
+
+case "${1:-}" in
+record)
+    stamp=$(date +%s%3N)
+    : > "$dir/$stamp"
+    if [ "${2:-}" = photo ]; then
+        timeout 8 ffmpeg -nostdin -loglevel error -f v4l2 -i /dev/video0 \
+            -vf 'select=gte(n\,15)' -frames:v 1 -q:v 4 "$dir/$stamp.jpg" \
+            || rm -f "$dir/$stamp.jpg"
+    fi
+    entries=("$dir"/[0-9]*[0-9])
+    for ((i = 0; i < ${#entries[@]} - 100; i++)); do
+        rm -f "${entries[i]}" "${entries[i]}.jpg"
+    done
+    ;;
+clear)
+    rm -f "$dir"/[0-9]*
+    ;;
+*)
+    echo "usage: abyss-intruder record [photo] | clear" >&2
+    exit 2
+    ;;
+esac

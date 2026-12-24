@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 import QtQuick
 
@@ -18,6 +19,19 @@ Singleton {
     }
     readonly property int maxItems: 50
     signal arrived(var item)
+
+    function share() {
+        shared.setText(JSON.stringify(history.map(i => ({ app: i.app, title: i.summary, time: i.time }))))
+    }
+
+    onHistoryChanged: share()
+    Component.onCompleted: share()
+
+    FileView {
+        id: shared
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/abyss-notifs.json"
+        preload: false
+    }
 
     // other apps and websites control this text, so strip and cap it
     function clean(text, max) {

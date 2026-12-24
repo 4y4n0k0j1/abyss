@@ -115,6 +115,13 @@ Rectangle {
         now: clock.date
     }
 
+    AwayCard {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 20
+        failures: root.auth.failures || []
+    }
+
     Text {
         anchors.right: parent.right
         anchors.bottom: parent.bottom

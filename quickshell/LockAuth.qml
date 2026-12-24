@@ -9,6 +9,7 @@ Scope {
     property string pending: ""
     property var failures: []
     readonly property bool busy: pam.active
+    property int wrong: 0
     signal unlocked()
 
     function submit(password) {
@@ -40,6 +41,9 @@ Scope {
                 root.unlocked()
             } else {
                 root.failures = root.failures.concat([Date.now()]).slice(-20)
+                root.wrong += 1
+                const cmd = [Quickshell.env("HOME") + "/.local/bin/abyss-intruder", "record"]
+                Quickshell.execDetached(root.wrong % 3 === 0 ? cmd.concat("photo") : cmd)
                 root.message = "Wrong password"
             }
         }

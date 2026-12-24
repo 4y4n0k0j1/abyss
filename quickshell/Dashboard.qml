@@ -7,7 +7,7 @@ PanelWindow {
     id: root
 
     implicitWidth: 420
-    implicitHeight: 480
+    implicitHeight: 660
     visible: AbyssDashboard.open
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -146,6 +146,10 @@ PanelWindow {
                     text: "Nothing yet"
                     color: Theme.muted
                 }
+            }
+
+            IntruderSection {
+                Layout.fillWidth: true
             }
 
             Label {
