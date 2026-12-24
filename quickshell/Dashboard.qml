@@ -7,7 +7,7 @@ PanelWindow {
     id: root
 
     implicitWidth: 420
-    implicitHeight: 720
+    implicitHeight: 820
     visible: AbyssDashboard.open
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -153,6 +153,10 @@ PanelWindow {
             }
 
             NoteEditor {
+                Layout.fillWidth: true
+            }
+
+            LockWallpaperPicker {
                 Layout.fillWidth: true
             }
 

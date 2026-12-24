@@ -9,6 +9,10 @@ Rectangle {
     signal escaped()
     color: "black"
 
+    LockBackground {
+        anchors.fill: parent
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -120,6 +124,12 @@ Rectangle {
         anchors.right: parent.right
         anchors.margins: 20
         failures: root.auth.failures || []
+    }
+
+    LockMedia {
+        anchors.left: side.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 20
     }
 
     LockWeather {
