@@ -87,17 +87,17 @@ Item {
         visible: root.sunrise >= 0
         name: "weather-sunrise"
         color: "#ffb347"
-        width: 22; height: 22
-        x: Math.round(root.px(root.sunrise / 1440, root.radius + 20) - 11)
-        y: Math.round(root.py(root.sunrise / 1440, root.radius + 20) - 11)
+        width: 26; height: 26
+        x: Math.round(root.px(root.sunrise / 1440, root.radius + 20) - 13)
+        y: Math.round(root.py(root.sunrise / 1440, root.radius + 20) - 13)
     }
 
     AbyssIcon {
         visible: root.sunset >= 0
         name: "weather-sunset"
         color: "#ff6b6b"
-        width: 22; height: 22
-        x: Math.round(root.px(root.sunset / 1440, root.radius + 20) - 11)
-        y: Math.round(root.py(root.sunset / 1440, root.radius + 20) - 11)
+        width: 26; height: 26
+        x: Math.round(root.px(root.sunset / 1440, root.radius + 20) - 13)
+        y: Math.round(root.py(root.sunset / 1440, root.radius + 20) - 13)
     }
 }

@@ -83,6 +83,7 @@ Rectangle {
     }
 
     DayRing {
+        id: ring
         x: side.width + (parent.width - side.width - width) / 2
         anchors.verticalCenter: parent.verticalCenter
         date: clock.date
@@ -106,6 +107,12 @@ Rectangle {
             font.pixelSize: 20
         }
     }
+    }
+
+    BatteryForecast {
+        anchors.top: ring.bottom
+        anchors.horizontalCenter: ring.horizontalCenter
+        now: clock.date
     }
 
     Text {
