@@ -6,11 +6,11 @@ import QtQuick.Shapes
 Rectangle {
     id: root
 
-    readonly property bool showTitles: false
+    readonly property bool showTitles: AbyssSettings.lockShowMediaTitles
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     readonly property string art: player && player.trackArtUrl.startsWith("file://") ? player.trackArtUrl : ""
 
-    visible: player !== null
+    visible: player !== null && AbyssSettings.lockShowMedia
     width: row.width + 36
     height: 132
     radius: 18

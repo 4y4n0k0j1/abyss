@@ -1,0 +1,2 @@
+#!/bin/sh
+exec qs -n -p "$HOME/abyss/quickshell/settings.qml"

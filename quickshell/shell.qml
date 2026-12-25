@@ -65,7 +65,7 @@ ShellRoot {
         property string popup: ""
         property real popupY: 0
 
-        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || networkPopup.hovered || bluetoothPopup.hovered || brightnessPopup.hovered || batteryPopup.hovered
+        readonly property bool pointerNear: hoverTracker.hovered || soundPopup.hovered || clipboardPopup.hovered || networkPopup.hovered || bluetoothPopup.hovered || brightnessPopup.hovered || batteryPopup.hovered
         readonly property real popupX: Math.min(shape.x + shape.width + AbyssSettings.popupGap,
             AbyssSettings.edgeGap + basePillW * AbyssSettings.hoverScale + AbyssSettings.popupGap)
 
@@ -163,6 +163,9 @@ ShellRoot {
                     item: soundPopup.opened ? soundPopup : null
                 },
                 Region {
+                    item: clipboardPopup.opened ? clipboardPopup : null
+                },
+                Region {
                     item: networkPopup.opened ? networkPopup : null
                 },
                 Region {
@@ -212,6 +215,13 @@ ShellRoot {
                 spacing: AbyssSettings.contentGap
                 opacity: 1 - Math.min(1, island.expand * 3)
                 visible: opacity > 0
+
+                StatusIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    name: "abyss-mark"
+                    size: AbyssSettings.pillIconPx
+                    onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/abyss-settings"])
+                }
 
                 ClockColumn {
                     id: pillClock
@@ -291,6 +301,14 @@ ShellRoot {
                     size: AbyssSettings.barIconPx
                 }
             }
+        }
+
+        ClipboardPopup {
+            id: clipboardPopup
+            opened: island.popup === "clipboard"
+            x: island.popupX
+            y: island.popupTop(height)
+            onPicked: island.popup = ""
         }
 
         SoundPopup {

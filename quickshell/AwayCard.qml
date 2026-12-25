@@ -22,6 +22,7 @@ Rectangle {
     height: content.height + 32
     radius: 18
     color: Theme.capsule
+    visible: AbyssSettings.lockShowAway
 
     Timer {
         interval: 30000

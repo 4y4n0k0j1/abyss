@@ -82,7 +82,9 @@ ColumnLayout {
             StatusIcon {
                 visible: root.wide
                 Layout.alignment: Qt.AlignCenter
+                id: clip
                 name: "clipboard"
+                onClicked: root.popupRequested("clipboard", clip)
                 size: root.iconPx
             }
 

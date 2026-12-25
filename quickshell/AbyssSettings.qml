@@ -76,6 +76,11 @@ Singleton {
     property alias orbFillQuality: adapter.orbFillQuality
     property alias powerMenuImage: adapter.powerMenuImage
     property alias powerMenuConfirm: adapter.powerMenuConfirm
+    property alias lockShowWeather: adapter.lockShowWeather
+    property alias lockShowCity: adapter.lockShowCity
+    property alias lockShowMedia: adapter.lockShowMedia
+    property alias lockShowMediaTitles: adapter.lockShowMediaTitles
+    property alias lockShowAway: adapter.lockShowAway
 
       
 
@@ -156,6 +161,11 @@ Singleton {
             property real orbFillQuality: 0.5
             property string powerMenuImage: "~/.config/abyss/power-menu.jpg"
             property bool powerMenuConfirm: true
+            property bool lockShowWeather: true
+            property bool lockShowCity: true
+            property bool lockShowMedia: true
+            property bool lockShowMediaTitles: false
+            property bool lockShowAway: true
              
              
         }

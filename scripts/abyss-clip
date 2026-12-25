@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -eu
+umask 077
+base="${XDG_STATE_HOME:-$HOME/.local/state}/abyss/clips"
+pins="$base/pins"
+thumbs="${XDG_RUNTIME_DIR:?}/abyss-thumbs"
+mkdir -p "$pins" "$thumbs"
+hist() { cliphist -db-path "$base/history.db" -max-items 50 "$@"; }
+need_id() { [[ "${1:-}" =~ ^[0-9]+$ ]] || { echo "bad id" >&2; exit 2; }; }
+
+case "${1:-}" in
+store)
+    if [[ "${CLIPBOARD_STATE:-}" == sensitive ]] || wl-paste --list-types 2>/dev/null | grep -q x-kde-passwordManagerHint; then
+        cat >/dev/null
+    else
+        hist store
+    fi
+    ;;
+list)
+    rows=$(hist list)
+    while IFS=$'\t' read -r id text; do
+        if [[ $text == "[[ binary data"* && ! -s "$thumbs/$id" ]]; then
+            printf '%s\t\n' "$id" | hist decode > "$thumbs/$id"
+        fi
+    done <<< "$rows"
+    printf '%s\n' "$rows"
+    ;;
+pins)
+    for f in "$pins"/*; do
+        [[ -f $f ]] || continue
+        if [[ $(file -b --mime-type "$f") == image/* ]]; then
+            preview="[[image]]"
+        else
+            preview=$(head -c 200 "$f" | tr '\n\t\r' '   ')
+        fi
+        printf '%s\t%s\n' "${f##*/}" "$preview"
+    done
+    ;;
+copy) need_id "${2:-}"; printf '%s\t\n' "$2" | hist decode | wl-copy ;;
+delete) need_id "${2:-}"; printf '%s\t\n' "$2" | hist delete ;;
+thumb) need_id "${2:-}"; printf '%s\t\n' "$2" | hist decode > "$thumbs/$2" ;;
+pin) need_id "${2:-}"; printf '%s\t\n' "$2" | hist decode > "$pins/$(date +%s%3N)" ;;
+pin-copy) need_id "${2:-}"; wl-copy < "$pins/$2" ;;
+unpin) need_id "${2:-}"; rm -f "$pins/$2" ;;
+wipe) hist wipe; rm -f "$thumbs"/* ;;
+*) echo "usage: abyss-clip store|list|copy|delete|thumb|pin|pin-copy|unpin|wipe" >&2; exit 2 ;;
+esac

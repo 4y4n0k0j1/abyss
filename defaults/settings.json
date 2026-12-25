@@ -61,5 +61,10 @@
   "orbRimColor": "#b36bff",
   "orbFillQuality": 0.5,
   "powerMenuImage": "~/.config/abyss/power-menu.jpg",
-  "powerMenuConfirm": true
+  "powerMenuConfirm": true,
+  "lockShowWeather": true,
+  "lockShowCity": true,
+  "lockShowMedia": true,
+  "lockShowMediaTitles": false,
+  "lockShowAway": true
 }

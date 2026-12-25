@@ -7,7 +7,7 @@ Row {
 
     property var info: null
     spacing: 12
-    visible: info !== null
+    visible: info !== null && AbyssSettings.lockShowWeather
 
     function num(v) {
         return typeof v === "number" && isFinite(v) && Math.abs(v) < 150 ? Math.round(v) + "°" : "--°"
@@ -47,7 +47,7 @@ Row {
         }
 
         Text {
-            text: root.info ? String(root.info.place).slice(0, 60) + " · H " + root.num(root.info.high) + "  L " + root.num(root.info.low) : ""
+            text: root.info ? (AbyssSettings.lockShowCity ? String(root.info.place).slice(0, 60) + " · " : "") + "H " + root.num(root.info.high) + "  L " + root.num(root.info.low) : ""
             textFormat: Text.PlainText
             color: Theme.muted
             font.pixelSize: 13
