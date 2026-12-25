@@ -40,10 +40,42 @@ PopupFrame {
     }
 
     Text {
-        Layout.fillWidth: true
-        text: AbyssAudio.deviceName
-        elide: Text.ElideRight
+        text: "Output"
         color: Theme.muted
         font.pixelSize: 12
+    }
+
+    Repeater {
+        model: AbyssAudio.outputs
+
+        Rectangle {
+            id: choice
+            required property var modelData
+            readonly property bool active: !!AbyssAudio.sink && AbyssAudio.sink.id === modelData.id
+
+            Layout.fillWidth: true
+            implicitHeight: 32
+            radius: 10
+            color: active || area.containsMouse ? Theme.capsule : "transparent"
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 10
+                width: parent.width - 20
+                text: choice.modelData.description || choice.modelData.name
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: choice.active ? Theme.accent : Theme.text
+                font.pixelSize: 12
+            }
+
+            MouseArea {
+                id: area
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: AbyssAudio.setOutput(choice.modelData)
+            }
+        }
     }
 }

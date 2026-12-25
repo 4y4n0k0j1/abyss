@@ -24,6 +24,19 @@ Singleton {
         setVolume(volume + delta)
     }
 
+    readonly property var source: Pipewire.defaultAudioSource
+    readonly property bool micMuted: !!source && !!source.audio && source.audio.muted
+    readonly property var outputs: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+
+    function toggleMic() {
+        if (source && source.audio)
+            source.audio.muted = !source.audio.muted
+    }
+
+    function setOutput(node) {
+        Pipewire.preferredDefaultAudioSink = node
+    }
+
     function toggleMute() {
         if (ready)
             audio.muted = !audio.muted
@@ -31,6 +44,6 @@ Singleton {
 
     // without this the node's volume and mute values are not kept up to date
     PwObjectTracker {
-        objects: root.sink ? [root.sink] : []
+        objects: [root.sink, root.source].filter(n => !!n)
     }
 }

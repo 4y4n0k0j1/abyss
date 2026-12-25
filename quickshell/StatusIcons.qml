@@ -39,6 +39,18 @@ ColumnLayout {
                 visible: root.wide
                 Layout.alignment: Qt.AlignCenter
                 name: "mic"
+                color: AbyssAudio.micMuted ? Theme.danger : Theme.text
+                onClicked: AbyssAudio.toggleMic()
+
+                Rectangle {
+                    visible: AbyssAudio.micMuted
+                    anchors.centerIn: parent
+                    width: parent.width * 1.2
+                    height: 2
+                    rotation: -45
+                    color: Theme.danger
+                }
+
                 size: root.iconPx
             }
 
@@ -53,6 +65,8 @@ ColumnLayout {
                 visible: root.wide
                 Layout.alignment: Qt.AlignCenter
                 name: "airplane-mode"
+                color: AbyssAirplane.on ? Theme.accent : Theme.text
+                onClicked: AbyssAirplane.toggle()
                 size: root.iconPx
             }
 
