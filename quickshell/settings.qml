@@ -317,6 +317,11 @@ ShellRoot {
                     Layout.fillWidth: true
                 }
 
+                IntruderSection {
+                    visible: win.page === 3
+                    Layout.fillWidth: true
+                }
+
                 RowLayout {
                     spacing: 12
 
