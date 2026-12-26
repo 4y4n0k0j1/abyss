@@ -138,11 +138,4 @@ ColumnLayout {
             }
         }
     }
-
-    // in the wide layout the power icon lives at the bottom of the bar instead
-    PowerIcon {
-        visible: !root.wide
-        Layout.alignment: Qt.AlignHCenter
-        size: root.iconPx
-    }
 }

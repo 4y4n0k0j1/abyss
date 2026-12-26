@@ -107,7 +107,7 @@ ShellRoot {
         // never smaller than the content plus both fade zones, so nothing overflows the solid core
         readonly property real fadeSpace: 2 * (AbyssSettings.fadeWidth + AbyssSettings.contentPadding)
         readonly property real basePillW: Math.round(Math.max(AbyssSettings.pillWidth, contentW + fadeSpace))
-        readonly property real basePillH: Math.round(Math.max(AbyssSettings.pillHeight, pillContent.implicitHeight + fadeSpace))
+        readonly property real basePillH: Math.round(Math.max(AbyssSettings.pillHeight, pillContent.implicitHeight + 2 * (AbyssSettings.fadeWidth + AbyssSettings.contentPadding + AbyssSettings.pillEndPadding)))
 
         // the setting is a minimum, wider content such as the two icon columns widens the strip
         readonly property real barContentW: Math.round(Math.max(AbyssSettings.barContentWidth, barContent.implicitWidth + 2 * AbyssSettings.contentPadding))
@@ -159,6 +159,9 @@ ShellRoot {
         mask: Region {
             item: shape
             regions: [
+                Region {
+                    item: powerBack
+                },
                 Region {
                     item: soundPopup.opened ? soundPopup : null
                 },
@@ -256,7 +259,7 @@ ShellRoot {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.topMargin: AbyssSettings.contentGap * 2
-                anchors.bottomMargin: AbyssSettings.contentGap * 2
+                anchors.bottomMargin: AbyssSettings.contentGap * 4 + AbyssSettings.barIconPx
                 spacing: AbyssSettings.contentGap * 2
                 opacity: Math.max(0, Math.min(1, (island.expand - 0.6) / 0.4))
                 visible: opacity > 0
@@ -295,12 +298,34 @@ ShellRoot {
                 Item {
                     Layout.fillHeight: true
                 }
-
-                PowerIcon {
-                    Layout.alignment: Qt.AlignHCenter
-                    size: AbyssSettings.barIconPx
-                }
             }
+        }
+
+        Rectangle {
+            id: powerBack
+            width: AbyssSettings.pillIconPx + 16
+            height: width
+            radius: width / 2
+            anchors.centerIn: barPower
+            color: Qt.rgba(0, 0, 0, 0.55)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.08)
+            opacity: 1 - Math.min(1, island.expand * 3)
+            visible: opacity > 0
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: AbyssPower.toggle()
+            }
+        }
+
+        PowerIcon {
+            id: barPower
+            size: Math.round(AbyssSettings.pillIconPx + (AbyssSettings.barIconPx - AbyssSettings.pillIconPx) * island.expand)
+            x: Math.round((AbyssSettings.edgeGap + island.pillW / 2) * (1 - island.expand) + island.barContentW / 2 * island.expand - width / 2)
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: AbyssSettings.contentGap * 2
         }
 
         ClipboardPopup {

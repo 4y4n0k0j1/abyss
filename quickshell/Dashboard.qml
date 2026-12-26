@@ -83,6 +83,11 @@ PanelWindow {
                 active: root.shown
             }
 
+            DataCard {
+                Layout.fillWidth: true
+                active: root.shown
+            }
+
             LockMedia {
                 Layout.fillWidth: true
                 showTitles: true

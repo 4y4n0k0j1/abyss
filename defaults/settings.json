@@ -1,4 +1,7 @@
 {
+  "pillEndPadding": 10,
+  "dataDailyLimitMB": 0,
+  "dataMonthlyLimitMB": 0,
   "fadeWidth": 12,
   "pillWidth": 40,
   "pillHeight": 280,

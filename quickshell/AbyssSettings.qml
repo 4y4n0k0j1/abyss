@@ -81,6 +81,9 @@ Singleton {
     property alias lockShowMedia: adapter.lockShowMedia
     property alias lockShowMediaTitles: adapter.lockShowMediaTitles
     property alias lockShowAway: adapter.lockShowAway
+    property alias pillEndPadding: adapter.pillEndPadding
+    property alias dataDailyLimitMB: adapter.dataDailyLimitMB
+    property alias dataMonthlyLimitMB: adapter.dataMonthlyLimitMB
 
       
 
@@ -166,6 +169,9 @@ Singleton {
             property bool lockShowMedia: true
             property bool lockShowMediaTitles: false
             property bool lockShowAway: true
+            property int pillEndPadding: 10
+            property int dataDailyLimitMB: 0
+            property int dataMonthlyLimitMB: 0
              
              
         }
