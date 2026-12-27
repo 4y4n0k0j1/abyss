@@ -1,4 +1,6 @@
 {
+  "portWatcher": true,
+  "portRefreshSeconds": 5,
   "pasteGuard": true,
   "pasteGuardToastSeconds": 12,
   "orbFillTint": "#8a2be2",

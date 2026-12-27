@@ -1,0 +1,60 @@
+#!/usr/bin/env -S python3 -I
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+
+SHARED = re.compile(r"^(python[\d.]*|node|bash|sh|ruby|perl|java|php[\d.]*|deno|bun)$")
+USER = re.compile(r'\("((?:[^"\\]|\\.)*)",pid=(\d+),fd=\d+\)')
+
+
+def started(pid):
+    with open(f"/proc/{pid}/stat") as f:
+        return f.read().rsplit(")", 1)[1].split()[19]
+
+
+def scan():
+    with open("/proc/sys/net/ipv4/ip_local_port_range") as f:
+        temporary = int(f.read().split()[0])
+    output = subprocess.run(["ss", "-H", "-tulnp"], capture_output=True, text=True, check=True).stdout
+    found = {}
+    for line in output.splitlines():
+        part = line.split(maxsplit=6)
+        proto = part[0]
+        address, port = part[4].rsplit(":", 1)
+        address = address.split("%")[0].strip("[]")
+        port = int(port)
+        if proto == "udp" and port >= temporary:
+            continue
+        exposed = not (address.startswith(("127.", "::ffff:127.")) or address == "::1")
+        entry = {"proto": proto, "port": port, "name": "unknown", "pid": 0, "start": "", "mine": False}
+        key = f"{proto}:{port}"
+        user = USER.search(part[6]) if len(part) > 6 else None
+        if user:
+            entry["name"], pid = user[1], int(user[2])
+            try:
+                exe = os.readlink(f"/proc/{pid}/exe")
+                entry.update(pid=pid, start=started(pid), mine=os.stat(f"/proc/{pid}").st_uid == os.getuid())
+                key = f"{exe}|{proto}:{port}" if SHARED.match(os.path.basename(exe)) else exe
+            except OSError:
+                pass
+        entry["key"] = key
+        row = found.setdefault((proto, port, key), dict(entry, exposed=False))
+        row["exposed"] = row["exposed"] or exposed
+    print(json.dumps(sorted(found.values(), key=lambda r: (not r["exposed"], r["port"]))))
+
+
+def stop(pid, start):
+    pid = int(pid)
+    if pid > 1 and os.stat(f"/proc/{pid}").st_uid == os.getuid() and started(pid) == start:
+        os.kill(pid, signal.SIGTERM)
+
+
+if sys.argv[1:] == ["list"]:
+    scan()
+elif len(sys.argv) == 4 and sys.argv[1] == "stop":
+    stop(sys.argv[2], sys.argv[3])
+else:
+    sys.exit("usage: abyss-ports list|stop PID START")

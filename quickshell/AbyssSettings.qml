@@ -81,6 +81,8 @@ Singleton {
     property alias lockShowMedia: adapter.lockShowMedia
     property alias lockShowMediaTitles: adapter.lockShowMediaTitles
     property alias lockShowAway: adapter.lockShowAway
+    property alias portWatcher: adapter.portWatcher
+    property alias portRefreshSeconds: adapter.portRefreshSeconds
     property alias pasteGuard: adapter.pasteGuard
     property alias pasteGuardToastSeconds: adapter.pasteGuardToastSeconds
     property alias orbFillTint: adapter.orbFillTint
@@ -182,6 +184,8 @@ Singleton {
             property bool lockShowMedia: true
             property bool lockShowMediaTitles: false
             property bool lockShowAway: true
+            property bool portWatcher: true
+            property int portRefreshSeconds: 5
             property bool pasteGuard: true
             property int pasteGuardToastSeconds: 12
             property string orbFillTint: "#8a2be2"

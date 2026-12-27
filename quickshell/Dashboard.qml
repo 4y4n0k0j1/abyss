@@ -12,7 +12,7 @@ PanelWindow {
     anchors.top: true
     anchors.bottom: true
     anchors.right: true
-    implicitWidth: 460
+    implicitWidth: 920
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
@@ -61,82 +61,102 @@ PanelWindow {
             onHoveredChanged: if (hovered) root.entered = true
         }
 
-        ColumnLayout {
+        RowLayout {
             anchors.fill: parent
             anchors.margins: 16
-            spacing: 10
+            spacing: 16
 
-            CalendarCard {
-                id: calendar
-                Layout.fillWidth: true
-                Connections {
-                    target: root
-                    function onShownChanged() {
-                        calendar.today = new Date()
-                        calendar.shift = 0
-                    }
-                }
-            }
-
-            StatsCard {
-                Layout.fillWidth: true
-                active: root.shown
-            }
-
-            DataCard {
-                Layout.fillWidth: true
-                active: root.shown
-            }
-
-            LockMedia {
-                Layout.fillWidth: true
-                showTitles: true
-                visible: player !== null
-            }
-
-            NoteEditor {
-                Layout.fillWidth: true
-                onDone: AbyssDashboard.open = false
-            }
-
-            RowLayout {
-                spacing: 16
-
-                Text {
-                    Layout.fillWidth: true
-                    text: "Notifications"
-                    color: Theme.text
-                    font.pixelSize: 15
-                    font.weight: Font.DemiBold
-                }
-
-                Text {
-                    text: AbyssNotifications.dnd ? "Do not disturb: on" : "Do not disturb: off"
-                    color: AbyssNotifications.dnd ? Theme.accent : Theme.muted
-                    font.pixelSize: 12
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -8
-                        onClicked: AbyssNotifications.dnd = !AbyssNotifications.dnd
-                    }
-                }
-
-                Text {
-                    text: "Clear"
-                    color: Theme.danger
-                    font.pixelSize: 12
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -8
-                        onClicked: AbyssNotifications.clear()
-                    }
-                }
-            }
-
-            NotificationList {
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                model: root.shown ? AbyssNotifications.history : []
+                Layout.preferredWidth: 1
+                spacing: 10
+                RowLayout {
+                    spacing: 16
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Notifications"
+                        color: Theme.text
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                    }
+
+                    Text {
+                        text: AbyssNotifications.dnd ? "Do not disturb: on" : "Do not disturb: off"
+                        color: AbyssNotifications.dnd ? Theme.accent : Theme.muted
+                        font.pixelSize: 12
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            onClicked: AbyssNotifications.dnd = !AbyssNotifications.dnd
+                        }
+                    }
+
+                    Text {
+                        text: "Clear"
+                        color: Theme.danger
+                        font.pixelSize: 12
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            onClicked: AbyssNotifications.clear()
+                        }
+                    }
+                }
+
+                NotificationList {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    model: root.shown ? AbyssNotifications.history : []
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                spacing: 10
+
+                CalendarCard {
+                    id: calendar
+                    Layout.fillWidth: true
+                    Connections {
+                        target: root
+                        function onShownChanged() {
+                            calendar.today = new Date()
+                            calendar.shift = 0
+                        }
+                    }
+                }
+
+                StatsCard {
+                    Layout.fillWidth: true
+                    active: root.shown
+                }
+
+                DataCard {
+                    Layout.fillWidth: true
+                    active: root.shown
+                }
+
+                PortCard {
+                    Layout.fillWidth: true
+                    active: root.shown
+                }
+
+                LockMedia {
+                    Layout.fillWidth: true
+                    showTitles: true
+                    visible: player !== null
+                }
+
+                NoteEditor {
+                    Layout.fillWidth: true
+                    onDone: AbyssDashboard.open = false
+                }
+
+                Item { Layout.fillHeight: true }
             }
         }
     }
