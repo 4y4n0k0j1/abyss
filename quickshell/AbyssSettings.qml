@@ -81,6 +81,10 @@ Singleton {
     property alias lockShowMedia: adapter.lockShowMedia
     property alias lockShowMediaTitles: adapter.lockShowMediaTitles
     property alias lockShowAway: adapter.lockShowAway
+    property alias usbSentry: adapter.usbSentry
+    property alias usbToastSeconds: adapter.usbToastSeconds
+    property alias powerCut: adapter.powerCut
+    property alias powerCutEco: adapter.powerCutEco
     property alias portToast: adapter.portToast
     property alias portToastSeconds: adapter.portToastSeconds
     property alias portToastScanSeconds: adapter.portToastScanSeconds
@@ -187,6 +191,10 @@ Singleton {
             property bool lockShowMedia: true
             property bool lockShowMediaTitles: false
             property bool lockShowAway: true
+            property bool usbSentry: true
+            property int usbToastSeconds: 15
+            property bool powerCut: true
+            property bool powerCutEco: true
             property bool portToast: true
             property int portToastSeconds: 12
             property int portToastScanSeconds: 15

@@ -71,6 +71,10 @@ PanelWindow {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 spacing: 10
+                PowerCutCard {
+                    Layout.fillWidth: true
+                }
+
                 RowLayout {
                     spacing: 16
 
@@ -109,6 +113,15 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     model: root.shown ? AbyssNotifications.history : []
+                }
+
+                NoteEditor {
+                    Layout.fillWidth: true
+                    onDone: AbyssDashboard.open = false
+                }
+
+                UsbCard {
+                    Layout.fillWidth: true
                 }
             }
 
@@ -151,10 +164,6 @@ PanelWindow {
                     visible: player !== null
                 }
 
-                NoteEditor {
-                    Layout.fillWidth: true
-                    onDone: AbyssDashboard.open = false
-                }
 
                 Item { Layout.fillHeight: true }
             }

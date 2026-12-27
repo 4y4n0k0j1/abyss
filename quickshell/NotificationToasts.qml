@@ -11,12 +11,12 @@ PanelWindow {
         right: true
     }
     margins {
-        bottom: 16
-        right: 16
+        bottom: 4
+        right: 4
     }
-    implicitWidth: 340
-    implicitHeight: Math.max(1, column.implicitHeight)
-    visible: toasts.count > 0
+    implicitWidth: 364
+    implicitHeight: Math.max(1, column.implicitHeight + 24)
+    visible: toasts.count > 0 || alerts.busy
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
@@ -65,13 +65,20 @@ PanelWindow {
 
     Column {
         id: column
-        width: parent.width
+        x: 12
+        y: 12
+        width: parent.width - 24
         spacing: 8
+
+        AlertStack {
+            id: alerts
+            width: column.width
+        }
 
         Repeater {
             model: toasts
 
-            Rectangle {
+            ToastCard {
                 id: card
 
                 required property int index
@@ -88,46 +95,23 @@ PanelWindow {
                 readonly property var actions: entry ? entry.actions : []
 
                 width: column.width
-                height: row.implicitHeight + 24
-                radius: 16
-                color: Qt.rgba(0, 0, 0, 0.9)
-                border.width: 1
-                border.color: critical ? Theme.danger : Theme.capsule
-
-                NumberAnimation on x {
-                    from: 60
-                    to: 0
-                    duration: 180
-                    easing.type: Easing.OutCubic
-                }
-
-                HoverHandler {
-                    id: hover
+                urgent: critical
+                clickable: true
+                onClicked: mouse => {
+                    if (mouse.button === Qt.LeftButton)
+                        root.run(card.uid, "default")
+                    toasts.remove(card.index)
                 }
 
                 Timer {
                     interval: card.timeout > 0 ? Math.max(2000, Math.min(15000, card.timeout)) : 5000
-                    running: !card.critical && !hover.hovered
+                    running: !card.critical && !card.hovered
                     onTriggered: toasts.remove(card.index)
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: mouse => {
-                        if (mouse.button === Qt.LeftButton)
-                            root.run(card.uid, "default")
-                        toasts.remove(card.index)
-                    }
                 }
 
                 RowLayout {
                     id: row
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: 12
+                    Layout.fillWidth: true
                     spacing: 10
 
                     Rectangle {

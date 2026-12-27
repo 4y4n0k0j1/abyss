@@ -43,7 +43,7 @@ ShellRoot {
                     { k: "animationMs", l: "Animation (ms)", min: 100, max: 1500, step: 50 }
                 ] },
                 { id: "desktop", name: "Desktop", items: [
-                    { k: "wallpaperPath", l: "Wallpaper path", t: "text" },
+                    { k: "wallpaperPath", l: "Wallpaper", t: "image" },
                     { k: "wallpaperFill", l: "Wallpaper fit", t: "choice", options: ["cover", "contain", "stretch"] },
                     { k: "quoteShow", l: "Show the quote", t: "bool" },
                     { k: "quoteText", l: "Quote text", t: "text" },
@@ -78,7 +78,7 @@ ShellRoot {
                     { k: "orbEyeRightColor", l: "Right eye glow", t: "color" }
                 ] },
                 { id: "powermenu", name: "Power menu", items: [
-                    { k: "powerMenuImage", l: "Picture path", t: "text" },
+                    { k: "powerMenuImage", l: "Picture", t: "image" },
                     { k: "powerMenuScale", l: "Picture size", min: 0.3, max: 1, step: 0.05 },
                     { k: "powerMenuBlur", l: "Background blur", min: 0, max: 1, step: 0.05 },
                     { k: "powerMenuFlame", l: "Flame strength", min: 0, max: 100, step: 5 },
@@ -140,6 +140,10 @@ ShellRoot {
                     { k: "portToastScanSeconds", l: "Scan while closed (seconds)", min: 5, max: 120, step: 5 },
                     { k: "portToastSeconds", l: "Toast stays for (seconds)", min: 5, max: 60, step: 1 }
                 ] },
+                { id: "usb", name: "USB sentry", items: [
+                    { k: "usbSentry", l: "Watch for new USB devices", t: "bool" },
+                    { k: "usbToastSeconds", l: "Toast stays for (seconds)", min: 5, max: 60, step: 1 }
+                ] },
                 { id: "pasteguard", name: "Paste guard", items: [
                     { k: "pasteGuard", l: "Warn about risky clipboard text", t: "bool" },
                     { k: "pasteGuardToastSeconds", l: "Warning stays for (seconds)", min: 5, max: 60, step: 1 }
@@ -161,7 +165,9 @@ ShellRoot {
                     { k: "batteryPulse", l: "Pulse when low", t: "bool" },
                     { k: "batteryChargePulse", l: "Pulse when charging", t: "bool" },
                     { k: "powerAutoSwitch", l: "Switch power mode automatically", t: "bool" },
-                    { k: "ecoAutoPercent", l: "Eco mode at (%)", min: 5, max: 50, step: 5 }
+                    { k: "ecoAutoPercent", l: "Eco mode at (%)", min: 5, max: 50, step: 5 },
+                    { k: "powerCut", l: "Power cut mode", t: "bool" },
+                    { k: "powerCutEco", l: "Start eco mode in a power cut", t: "bool" }
                 ] },
                 { id: "network", name: "Network and data", items: [
                     { k: "dataDailyLimitMB", l: "Daily data limit (MB, 0 is off)", min: 0, max: 5000, step: 50 },
@@ -278,7 +284,7 @@ ShellRoot {
             onCurrentChanged: if (hex.text !== current) hex.text = current
 
             Repeater {
-                model: ["#ffffff", "#4da3ff", "#8a2be2", "#ff4d4d", "#ffb020", "#4cd964", "#00d1c1", "#ff5fa2"]
+                model: ["#000000", "#121212", "#1e1e1e", "#2e2e2e", "#ffffff", "#4da3ff", "#8a2be2", "#ff4d4d", "#ffb020", "#4cd964", "#00d1c1", "#ff5fa2"]
 
                 Rectangle {
                     required property string modelData
@@ -543,7 +549,7 @@ ShellRoot {
                         readonly property string key: modelData.k
                         readonly property string type: modelData.t || "number"
                         width: ListView.view.width
-                        height: type === "font" ? 300 : 54
+                        height: type === "font" ? 300 : (type === "image" ? 124 : 54)
                         radius: 14
                         color: Theme.capsule
 
@@ -600,6 +606,18 @@ ShellRoot {
                                 sourceComponent: FontPicker {
                                     current: win.value(row.key)
                                     onPicked: v => win.set(row.key, v)
+                                }
+                            }
+
+                            Loader {
+                                active: row.type === "image"
+                                visible: active
+                                Layout.preferredWidth: 600
+                                sourceComponent: PicturePicker {
+                                    name: row.key
+                                    current: win.value(row.key)
+                                    fallback: win.defaults[row.key] || ""
+                                    onPicked: path => win.set(row.key, path)
                                 }
                             }
 

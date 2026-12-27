@@ -1,4 +1,8 @@
 {
+  "usbSentry": true,
+  "usbToastSeconds": 15,
+  "powerCut": true,
+  "powerCutEco": true,
   "portToast": true,
   "portToastSeconds": 12,
   "portToastScanSeconds": 15,

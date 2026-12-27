@@ -1,13 +1,36 @@
 #!/usr/bin/env -S python3 -I
 import json
 import os
+import pwd
 import re
 import signal
+import socket
 import subprocess
 import sys
 
 SHARED = re.compile(r"^(python[\d.]*|node|bash|sh|ruby|perl|java|php[\d.]*|deno|bun)$")
 USER = re.compile(r'\("((?:[^"\\]|\\.)*)",pid=(\d+),fd=\d+\)')
+
+
+UNIT = re.compile(r"cgroup:\S*/([^/\s]+)\.service\b")
+
+
+def sockets():
+    command = ["ss", "-H", "-tulnpe"]
+    result = subprocess.run(command + ["--cgroup"], capture_output=True, text=True)
+    if result.returncode != 0:
+        result = subprocess.run(command, capture_output=True, text=True, check=True)
+    return result.stdout
+
+
+def describe(extra, proto, port):
+    uid = re.search(r"\buid:(\d+)", extra)
+    owner = pwd.getpwuid(int(uid[1]) if uid else 0).pw_name
+    try:
+        service = socket.getservbyport(port, proto)
+    except OSError:
+        service = "program"
+    return f"{service} ({owner})"
 
 
 def started(pid):
@@ -18,7 +41,7 @@ def started(pid):
 def scan():
     with open("/proc/sys/net/ipv4/ip_local_port_range") as f:
         temporary = int(f.read().split()[0])
-    output = subprocess.run(["ss", "-H", "-tulnp"], capture_output=True, text=True, check=True).stdout
+    output = sockets()
     found = {}
     for line in output.splitlines():
         part = line.split(maxsplit=6)
@@ -40,6 +63,14 @@ def scan():
                 key = f"{exe}|{proto}:{port}" if SHARED.match(os.path.basename(exe)) else exe
             except OSError:
                 pass
+        if entry["name"] == "unknown":
+            extra = part[6] if len(part) > 6 else ""
+            unit = UNIT.search(extra)
+            if unit:
+                entry["name"] = unit[1]
+                key = f"unit:{unit[1]}|{proto}:{port}"
+            else:
+                entry["name"] = describe(extra, proto, port)
         entry["key"] = key
         row = found.setdefault((proto, port, key), dict(entry, exposed=False))
         row["exposed"] = row["exposed"] or exposed
