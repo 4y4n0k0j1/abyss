@@ -81,6 +81,9 @@ Singleton {
     property alias lockShowMedia: adapter.lockShowMedia
     property alias lockShowMediaTitles: adapter.lockShowMediaTitles
     property alias lockShowAway: adapter.lockShowAway
+    property alias portToast: adapter.portToast
+    property alias portToastSeconds: adapter.portToastSeconds
+    property alias portToastScanSeconds: adapter.portToastScanSeconds
     property alias portWatcher: adapter.portWatcher
     property alias portRefreshSeconds: adapter.portRefreshSeconds
     property alias pasteGuard: adapter.pasteGuard
@@ -184,6 +187,9 @@ Singleton {
             property bool lockShowMedia: true
             property bool lockShowMediaTitles: false
             property bool lockShowAway: true
+            property bool portToast: true
+            property int portToastSeconds: 12
+            property int portToastScanSeconds: 15
             property bool portWatcher: true
             property int portRefreshSeconds: 5
             property bool pasteGuard: true

@@ -135,7 +135,10 @@ ShellRoot {
                 { id: "intruder", name: "Intruder log", items: [] },
                 { id: "ports", name: "Port watcher", items: [
                     { k: "portWatcher", l: "Watch open ports", t: "bool" },
-                    { k: "portRefreshSeconds", l: "Scan every (seconds)", min: 2, max: 30, step: 1 }
+                    { k: "portRefreshSeconds", l: "Scan while sidebar is open (seconds)", min: 2, max: 30, step: 1 },
+                    { k: "portToast", l: "Toast for new network ports", t: "bool" },
+                    { k: "portToastScanSeconds", l: "Scan while closed (seconds)", min: 5, max: 120, step: 5 },
+                    { k: "portToastSeconds", l: "Toast stays for (seconds)", min: 5, max: 60, step: 1 }
                 ] },
                 { id: "pasteguard", name: "Paste guard", items: [
                     { k: "pasteGuard", l: "Warn about risky clipboard text", t: "bool" },

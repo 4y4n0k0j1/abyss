@@ -1,4 +1,7 @@
 {
+  "portToast": true,
+  "portToastSeconds": 12,
+  "portToastScanSeconds": 15,
   "portWatcher": true,
   "portRefreshSeconds": 5,
   "pasteGuard": true,

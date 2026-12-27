@@ -14,8 +14,39 @@ Singleton {
     property string raw: ""
     property var entries: []
     property var trusted: ({})
+    property var alerts: []
+    property var announced: ({})
+    property bool toastOpen: false
+
+    onEntriesChanged: notice()
+    onTrustedChanged: notice()
+    onLoadedChanged: notice()
+    onWatchingChanged: if (watching && AbyssSettings.portWatcher) scanner.running = true
     readonly property var fresh: entries.filter(e => !trusted[e.key])
     readonly property var known: entries.filter(e => trusted[e.key])
+
+    function notice() {
+        if (!loaded)
+            return
+        const seen = {}
+        const list = []
+        let added = false
+        for (const e of entries) {
+            if (!e.exposed || trusted[e.key])
+                continue
+            const id = e.proto + e.port + e.key
+            seen[id] = true
+            list.push(e)
+            if (!announced[id])
+                added = true
+        }
+        announced = seen
+        alerts = list
+        if (list.length === 0 || !AbyssSettings.portToast)
+            toastOpen = false
+        else if (added)
+            toastOpen = true
+    }
 
     function load(text) {
         const next = {}
@@ -73,8 +104,8 @@ Singleton {
     }
 
     Timer {
-        interval: Math.max(2, AbyssSettings.portRefreshSeconds) * 1000
-        running: root.watching && AbyssSettings.portWatcher
+        interval: root.watching ? Math.max(2, AbyssSettings.portRefreshSeconds) * 1000 : Math.max(5, AbyssSettings.portToastScanSeconds) * 1000
+        running: AbyssSettings.portWatcher && (root.watching || AbyssSettings.portToast)
         repeat: true
         triggeredOnStart: true
         onTriggered: scanner.running = true

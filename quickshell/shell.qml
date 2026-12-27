@@ -381,4 +381,5 @@ ShellRoot {
     Wallpaper {}
     DesktopQuote {}
     PasteGuardToast {}
+    PortToast {}
 }
