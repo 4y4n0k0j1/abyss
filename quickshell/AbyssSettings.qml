@@ -81,6 +81,17 @@ Singleton {
     property alias lockShowMedia: adapter.lockShowMedia
     property alias lockShowMediaTitles: adapter.lockShowMediaTitles
     property alias lockShowAway: adapter.lockShowAway
+    property alias orbFillTint: adapter.orbFillTint
+    property alias orbFillEdge: adapter.orbFillEdge
+    property alias orbEyeLeftColor: adapter.orbEyeLeftColor
+    property alias orbEyeRightColor: adapter.orbEyeRightColor
+    property alias quoteShow: adapter.quoteShow
+    property alias quoteText: adapter.quoteText
+    property alias quoteCorner: adapter.quoteCorner
+    property alias quoteSize: adapter.quoteSize
+    property alias quoteColor: adapter.quoteColor
+    property alias quoteFont: adapter.quoteFont
+    property alias quoteShadow: adapter.quoteShadow
     property alias pillEndPadding: adapter.pillEndPadding
     property alias dataDailyLimitMB: adapter.dataDailyLimitMB
     property alias dataMonthlyLimitMB: adapter.dataMonthlyLimitMB
@@ -169,6 +180,17 @@ Singleton {
             property bool lockShowMedia: true
             property bool lockShowMediaTitles: false
             property bool lockShowAway: true
+            property string orbFillTint: "#8a2be2"
+            property string orbFillEdge: "#b36bff"
+            property string orbEyeLeftColor: "#8f5bff"
+            property string orbEyeRightColor: "#ff3b3b"
+            property bool quoteShow: true
+            property string quoteText: "Never Settle"
+            property string quoteCorner: "bottom-right"
+            property int quoteSize: 32
+            property string quoteColor: "#ffffff"
+            property string quoteFont: ""
+            property bool quoteShadow: true
             property int pillEndPadding: 10
             property int dataDailyLimitMB: 0
             property int dataMonthlyLimitMB: 0

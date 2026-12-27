@@ -379,4 +379,5 @@ ShellRoot {
     IdleManager {}
 
     Wallpaper {}
+    DesktopQuote {}
 }

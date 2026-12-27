@@ -67,6 +67,10 @@ Item {
         }
     }
 
+    function pick(value, fallback) {
+        return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback
+    }
+
     ShaderEffect {
         anchors.fill: parent
         visible: root.reveal > 0
@@ -77,8 +81,8 @@ Item {
         property real startR: root.startR
         property real aspect: width / Math.max(1, height)
 
-        property color tint: AbyssOrb.auraColor
-        property color rimColor: AbyssOrb.rimColor
+        property color tint: root.pick(AbyssSettings.orbFillTint, AbyssOrb.auraColor)
+        property color rimColor: root.pick(AbyssSettings.orbFillEdge, AbyssOrb.rimColor)
 
         // drawn into a smaller texture and scaled up, the dark is soft so little quality is lost
         layer.enabled: true
@@ -109,8 +113,8 @@ Item {
             halfW: 484
             halfH: 189
             eyeC: Qt.point(524.6, 263.9)
-            seam: "#a56bff"
-            glow: "#8f5bff"
+            seam: Qt.lighter(glow, 1.15)
+            glow: root.pick(AbyssSettings.orbEyeLeftColor, "#8f5bff")
         }
 
         OrbEye {
@@ -126,8 +130,8 @@ Item {
             halfW: 482
             halfH: 188
             eyeC: Qt.point(518.3, 280.1)
-            seam: "#ff5050"
-            glow: "#ff3b3b"
+            seam: Qt.lighter(glow, 1.15)
+            glow: root.pick(AbyssSettings.orbEyeRightColor, "#ff3b3b")
         }
     }
 }
