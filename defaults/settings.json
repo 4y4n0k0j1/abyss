@@ -1,4 +1,6 @@
 {
+  "pasteGuard": true,
+  "pasteGuardToastSeconds": 12,
   "orbFillTint": "#8a2be2",
   "orbFillEdge": "#b36bff",
   "orbEyeLeftColor": "#8f5bff",

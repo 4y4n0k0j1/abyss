@@ -380,4 +380,5 @@ ShellRoot {
 
     Wallpaper {}
     DesktopQuote {}
+    PasteGuardToast {}
 }

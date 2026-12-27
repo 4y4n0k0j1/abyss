@@ -1,0 +1,70 @@
+#!/usr/bin/env -S python3 -I
+import os
+import re
+import subprocess
+import sys
+
+LIMIT = 65536
+
+COMMAND = re.compile(r"^\s*(\$\s+)?(sudo|rm|dd|mkfs(\.\w+)?|chmod|chown|curl|wget|bash|sh|zsh|python3?|pip|npm|git|systemctl|zypper|apt|mv|cp|cd|echo|cat|kill)(\s|$)", re.M)
+
+PIPE = re.compile(
+    r"\b(curl|wget)\b[^\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b"
+    r"|\b(curl|wget)\b[^\n]*\|\s*(sudo\s+)?python3?\b"
+    r"|\b(ba|z)?sh\s+(-c\s+)?[\"']?[<$]\(\s*(curl|wget)\b"
+    r"|\bbase64\s+(-d|--decode)\b[^\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b"
+)
+
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b\u2060\ufeff\u202a-\u202e\u2066-\u2069]|\r(?!\n)")
+
+SECRET = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    r"|\bAKIA[0-9A-Z]{16}\b"
+    r"|\b(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{40,})"
+    r"|\bsk-[A-Za-z0-9_-]{20,}"
+    r"|\bxox[abprs]-[A-Za-z0-9-]{10,}"
+    r"|\bAIza[0-9A-Za-z_-]{35}"
+    r"|\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}"
+    r"|\b[a-z][a-z0-9+.-]*://[^\s/:@]+:[^\s/@]+@"
+    r"|(?i:(password|passwd|secret|token|api[_-]?key)\s*[=:]\s*[\"']?[^\s\"']{6,})"
+)
+
+
+def check():
+    data = sys.stdin.buffer.read(LIMIT)
+    while sys.stdin.buffer.read(LIMIT):
+        pass
+    if os.environ.get("CLIPBOARD_STATE") == "sensitive":
+        print("ok")
+        return
+    text = data.decode("utf-8", "replace")
+    found = []
+    if ("\n" in text or "\r" in text) and COMMAND.search(text):
+        found.append("run")
+    if PIPE.search(text):
+        found.append("pipe")
+    if CONTROL.search(text):
+        found.append("control")
+    if SECRET.search(text):
+        found.append("secret")
+    print(",".join(found) or "ok")
+
+
+def clear():
+    state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    hist = ["cliphist", "-db-path", state + "/abyss/clips/history.db"]
+    now = subprocess.run(["wl-paste", "--no-newline"], capture_output=True).stdout.strip()
+    rows = subprocess.run(hist + ["list"], capture_output=True).stdout.splitlines(True)
+    if now and rows:
+        newest = subprocess.run(hist + ["decode"], input=rows[0], capture_output=True).stdout.strip()
+        if newest == now:
+            subprocess.run(hist + ["delete"], input=rows[0])
+    subprocess.run(["wl-copy", "--clear"])
+
+
+if sys.argv[1:] == ["check"]:
+    check()
+elif sys.argv[1:] == ["clear"]:
+    clear()
+else:
+    sys.exit("usage: abyss-paste-guard check|clear")

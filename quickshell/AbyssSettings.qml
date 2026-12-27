@@ -81,6 +81,8 @@ Singleton {
     property alias lockShowMedia: adapter.lockShowMedia
     property alias lockShowMediaTitles: adapter.lockShowMediaTitles
     property alias lockShowAway: adapter.lockShowAway
+    property alias pasteGuard: adapter.pasteGuard
+    property alias pasteGuardToastSeconds: adapter.pasteGuardToastSeconds
     property alias orbFillTint: adapter.orbFillTint
     property alias orbFillEdge: adapter.orbFillEdge
     property alias orbEyeLeftColor: adapter.orbEyeLeftColor
@@ -180,6 +182,8 @@ Singleton {
             property bool lockShowMedia: true
             property bool lockShowMediaTitles: false
             property bool lockShowAway: true
+            property bool pasteGuard: true
+            property int pasteGuardToastSeconds: 12
             property string orbFillTint: "#8a2be2"
             property string orbFillEdge: "#b36bff"
             property string orbEyeLeftColor: "#8f5bff"

@@ -133,6 +133,10 @@ ShellRoot {
                     { k: "idleLockSeconds", l: "Lock after (seconds)", min: 60, max: 3600, step: 30 }
                 ] },
                 { id: "intruder", name: "Intruder log", items: [] },
+                { id: "pasteguard", name: "Paste guard", items: [
+                    { k: "pasteGuard", l: "Warn about risky clipboard text", t: "bool" },
+                    { k: "pasteGuardToastSeconds", l: "Warning stays for (seconds)", min: 5, max: 60, step: 1 }
+                ] },
                 { id: "power", name: "Power actions", items: [
                     { k: "powerMenuConfirm", l: "Confirm risky actions", t: "bool" }
                 ] }
