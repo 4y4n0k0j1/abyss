@@ -1,0 +1,61 @@
+#!/usr/bin/env -S python3 -I
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+AUDIO = {".mp3", ".flac", ".m4a", ".ogg", ".opus", ".wav", ".aac", ".webm"}
+
+
+def open_song(pid, title):
+    songs = []
+    for fd in Path(f"/proc/{pid}/fd").iterdir():
+        try:
+            target = Path(os.readlink(fd))
+        except OSError:
+            continue
+        if target.suffix.lower() in AUDIO and target.is_file():
+            songs.append(target)
+    named = [s for s in songs if title and title.casefold() in s.stem.casefold()]
+    return (named or songs or [None])[0]
+
+
+def extract(source, out):
+    tmp = out.with_suffix(".tmp.jpg")
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-protocol_whitelist", "file",
+           "-i", f"file:{source}", "-map", "0:v:0", "-frames:v", "1",
+           "-vf", "scale=384:384:force_original_aspect_ratio=increase", str(tmp)]
+    try:
+        subprocess.run(cmd, check=True, timeout=5, capture_output=True)
+        tmp.replace(out)
+        return True
+    except (OSError, subprocess.SubprocessError):
+        tmp.unlink(missing_ok=True)
+        return False
+
+
+def main():
+    name = sys.argv[1]
+    title = sys.argv[2] if len(sys.argv) > 2 else ""
+    if not re.fullmatch(r"org\.mpris\.MediaPlayer2\.[\w.-]+", name):
+        return
+    status = subprocess.run(["busctl", "--user", "status", name],
+                            capture_output=True, text=True, timeout=3).stdout
+    pid = re.search(r"^PID=(\d+)$", status, re.M)
+    if not pid:
+        return
+    song = open_song(pid.group(1), title)
+    if not song:
+        return
+    cache = Path(os.environ["XDG_RUNTIME_DIR"]) / "abyss-art"
+    cache.mkdir(mode=0o700, exist_ok=True)
+    key = hashlib.sha256(f"{song}:{song.stat().st_mtime_ns}".encode()).hexdigest()
+    out = cache / f"{key}.jpg"
+    folder = [song.parent / n for n in ("cover.jpg", "folder.jpg", "cover.png")]
+    if out.is_file() or any(extract(s, out) for s in [song, *folder] if s.is_file()):
+        print(out)
+
+
+main()

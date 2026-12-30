@@ -27,7 +27,10 @@ ColumnLayout {
     readonly property bool critical: !charging && level <= AbyssSettings.batteryCriticalPercent / 100
     readonly property bool pulsing: (charging && AbyssSettings.batteryChargePulse) || (critical && AbyssSettings.batteryPulse)
     readonly property color tone: charging ? Theme.accent : (low ? Theme.danger : Theme.text)
-    readonly property string iconName: level >= AbyssSettings.batteryFullPercent / 100 ? "battery-full" : (level >= AbyssSettings.batteryMediumPercent / 100 ? "battery-medium" : "battery-low")
+    readonly property string iconName: charging ? "battery-charging"
+        : critical ? "battery-critical"
+        : level < AbyssSettings.batteryMediumPercent / 100 ? "battery-low"
+        : level >= AbyssSettings.batteryFullPercent / 100 ? "battery-full" : "battery-medium"
 
     property real pulse: 1.0
 

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -u
+pattern='(^|/)(qs|quickshell) -c abyss'
+for pid in $(pgrep -u "$USER" -f "$pattern"); do
+    kill -STOP "$pid" 2>/dev/null
+    pkill -u "$USER" -P "$pid"
+    kill -KILL "$pid" 2>/dev/null
+done
+sleep 1
+exec qs -c abyss -d

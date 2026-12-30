@@ -123,6 +123,12 @@ PanelWindow {
                 UsbCard {
                     Layout.fillWidth: true
                 }
+
+                LockMedia {
+                    Layout.fillWidth: true
+                    showTitles: true
+                    visible: player !== null
+                }
             }
 
             ColumnLayout {
@@ -158,11 +164,6 @@ PanelWindow {
                     active: root.shown
                 }
 
-                LockMedia {
-                    Layout.fillWidth: true
-                    showTitles: true
-                    visible: player !== null
-                }
 
 
                 Item { Layout.fillHeight: true }

@@ -1,3 +1,5 @@
+import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import QtQuick
@@ -7,8 +9,44 @@ Rectangle {
     id: root
 
     property bool showTitles: AbyssSettings.lockShowMediaTitles
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
-    readonly property string art: player && player.trackArtUrl.startsWith("file://") ? player.trackArtUrl : ""
+    // playerctld only mirrors another player, so it owns no song file
+    readonly property var players: Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld"))
+    readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
+    property string found: ""
+    readonly property string art: player && player.trackArtUrl.startsWith("file://") ? player.trackArtUrl : found
+    readonly property string songKey: player ? player.dbusName + " " + player.trackTitle : ""
+
+    onSongKeyChanged: {
+        found = ""
+        wait.restart()
+    }
+    Component.onCompleted: wait.restart()
+
+    // gives the player a moment to open the new file
+    Timer {
+        id: wait
+        interval: 700
+        onTriggered: {
+            if (lookup.running) {
+                restart()
+            } else if (root.player && root.art === "") {
+                lookup.asked = root.songKey
+                lookup.command = [Quickshell.env("HOME") + "/abyss/scripts/abyss-art", root.player.dbusName, root.player.trackTitle]
+                lookup.running = true
+            }
+        }
+    }
+
+    Process {
+        id: lookup
+        property string asked: ""
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (lookup.asked === root.songKey && text.startsWith("/"))
+                    root.found = "file://" + text.trim()
+            }
+        }
+    }
 
     visible: player !== null && AbyssSettings.lockShowMedia
     width: row.width + 36

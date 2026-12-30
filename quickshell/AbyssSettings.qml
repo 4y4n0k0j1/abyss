@@ -150,7 +150,7 @@ Singleton {
             property int weatherRefreshMinutes: 15
             property int barWeatherPx: 26
             property int batteryFullPercent: 60
-            property int batteryMediumPercent: 25
+            property int batteryMediumPercent: 50
             property bool batteryChargePulse: true
             property int pillIconPx: 20
             property int barIconPx: 26

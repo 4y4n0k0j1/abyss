@@ -7,6 +7,8 @@ Item {
     property string name: ""
     property color color: Theme.text
     property real size: 20
+    // these carry their own colours, tinting would flatten them
+    readonly property bool tint: !["cpu", "gpu", "disk", "fan", "mobo-temp", "ram"].includes(name)
 
     implicitWidth: size
     implicitHeight: size
@@ -26,7 +28,7 @@ Item {
         sourceSize: Qt.size(px, px)
         source: root.name !== "" && px > 0 ? Qt.resolvedUrl("icons/" + root.name + ".svg") : ""
         smooth: true
-        layer.enabled: true
+        layer.enabled: root.tint
         layer.effect: MultiEffect {
             colorization: 1.0
             colorizationColor: root.color
