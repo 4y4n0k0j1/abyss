@@ -14,6 +14,7 @@ ShellRoot {
         color: "black"
 
         property int level: 1
+        property real amoled: 1
         property bool testing: true
         property real clock: 0
         property real spent: 0
@@ -60,8 +61,27 @@ ShellRoot {
             width: Math.min(parent.width, Math.round(parent.height * 502 / 307))
             height: Math.round(width * 307 / 502)
             property real time: win.clock
+            readonly property real turn: Math.PI * 2 / 600
+            id: fx
+            property real spin: Math.PI / 4
+            readonly property bool over: hover.hovered
+                && Math.abs(hover.point.position.x / width - 0.523) < 0.22
+                && Math.abs(hover.point.position.y / height - 0.55) < 0.3
+            property real flatten: over ? 1 : 0
+            Behavior on flatten {
+                NumberAnimation { duration: 600; easing.type: Easing.InOutCubic }
+            }
+            readonly property real square: Math.round(spin / (Math.PI / 2)) * Math.PI / 2
+            property real yaw: spin + (square - spin) * flatten
+            HoverHandler { id: hover }
+            FrameAnimation {
+                running: true
+                onTriggered: if (!fx.over && fx.flatten === 0) fx.spin += frameTime * Math.PI * 2 / 40
+            }
             property real quality: win.level
             property real scene: 1
+            property vector4d view: Qt.vector4d(0, 0, 502, 307)
+            property real amoled: win.amoled
             fragmentShader: "shaders/cube.frag.qsb"
         }
 
@@ -75,7 +95,8 @@ ShellRoot {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: Qt.quit()
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: event => event.button === Qt.RightButton ? win.amoled = 1 - win.amoled : Qt.quit()
         }
     }
 }

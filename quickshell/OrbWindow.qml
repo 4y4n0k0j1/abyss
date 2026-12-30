@@ -121,6 +121,8 @@ PanelWindow {
 
         // 0 to 1 bump each time a letter is swallowed
         property real impact: 0
+
+        HoverHandler { id: pointer }
         SequentialAnimation {
             id: bump
             NumberAnimation { target: stage; property: "impact"; to: 1; duration: 60 }
@@ -152,23 +154,23 @@ PanelWindow {
             enabled: root.fillP > 0.3
         }
 
-        OrbBody {
+        CubeBody {
             id: orb
 
-            // the base sphere fills 60 percent of this square, the rest is room for the halo and droplets
-            width: stage.diameter / 0.60
+            // the flat square is 80 percent of the old sphere diameter
+            width: stage.diameter * 1.195
             height: width
             x: AbyssOrb.originX + (stage.width / 2 - AbyssOrb.originX) * stage.moveP - width / 2
             y: AbyssOrb.originY + (stage.height / 2 - AbyssOrb.originY) * stage.moveP - height / 2
             scale: (stage.startScale + (1 - stage.startScale) * root.grow) * (1 + 0.03 * stage.impact)
-
-            // the orb fades out while the dark passes over it and stops animating once it is covered
             opacity: Math.min(1, root.grow * 4) * (1 - Math.max(0, Math.min(1, (root.fillP - 0.1) / 0.45)))
             animate: root.visible && root.fillP < 0.6
-            auraColor: AbyssOrb.auraColor
-            rimColor: AbyssOrb.rimColor
-            morph: AbyssOrb.morph
-            speed: AbyssOrb.speed
+
+            // flat while the pointer is on it or while something is typed
+            flat: AbyssOrb.open && root.grow > 0.95 && (AbyssOrb.query !== ""
+                || (pointer.hovered
+                    && Math.abs(pointer.point.position.x - stage.width / 2) < stage.diameter * 0.45
+                    && Math.abs(pointer.point.position.y - stage.height / 2) < stage.diameter * 0.45))
         }
 
         // the app matrix inside the orb, an icon only shows near the pointer or when it matches the search
@@ -191,8 +193,8 @@ PanelWindow {
             anchors.centerIn: parent
 
             // appears once the orb has nearly finished growing and goes when the dark spreads
-            opacity: Math.max(0, Math.min(1, (root.grow - 0.75) / 0.25)) * Math.max(0, 1 - root.fillP * 2.5)
-            enabled: AbyssOrb.open && root.fillP < 0.2
+            opacity: Math.max(0, Math.min(1, (root.grow - 0.75) / 0.25)) * Math.max(0, 1 - root.fillP * 2.5) * orb.flatten
+            enabled: AbyssOrb.open && root.fillP < 0.2 && orb.flatten > 0.9
 
             HoverHandler { id: hh }
 
