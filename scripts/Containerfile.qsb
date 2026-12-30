@@ -1,0 +1,4 @@
+FROM ubuntu:24.04
+RUN apt-get update -qq \
+    && apt-get install -y -qq qt6-shader-baker \
+    && rm -rf /var/lib/apt/lists/*
