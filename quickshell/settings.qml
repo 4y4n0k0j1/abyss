@@ -76,8 +76,6 @@ ShellRoot {
                     { k: "orbFillQuality", l: "Render quality", min: 0.25, max: 1, step: 0.05 },
                     { k: "orbFillTint", l: "Surface colour", t: "color" },
                     { k: "orbFillEdge", l: "Front edge colour", t: "color" },
-                    { k: "orbEyeLeftColor", l: "Left eye glow", t: "color" },
-                    { k: "orbEyeRightColor", l: "Right eye glow", t: "color" }
                 ] },
                 { id: "powermenu", name: "Power menu", items: [
                     { k: "powerMenuImage", l: "Picture", t: "image" },
