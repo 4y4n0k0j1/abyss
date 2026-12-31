@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+import sys
+import numpy as np
+from PIL import Image
+
+SIZE, WIDTH, GAP = 1024, 3.5, 22
+rng = np.random.default_rng(7)
+Y, X = np.mgrid[0:SIZE, 0:SIZE].astype(float)
+cover, along, phase = (np.zeros((SIZE, SIZE)) for _ in range(3))
+near = np.full((SIZE, SIZE), 1e9)
+
+# each entry is a bundle: its centre line and how many tracks run side by side
+BUNDLES = [
+    (4, [(-20, 250), (170, 250), (300, 120), (620, 120), (720, 20), (720, -20)]),
+    (5, [(-20, 520), (150, 520), (250, 420), (430, 420), (560, 290), (560, 200)]),
+    (4, [(-20, 700), (130, 700), (250, 580), (470, 580), (560, 490)]),
+    (5, [(-20, 900), (180, 900), (330, 750), (520, 750), (620, 650), (620, 560)]),
+    (4, [(200, 1060), (360, 900), (560, 900), (700, 760)]),
+    (5, [(760, -20), (760, 140), (660, 240), (660, 380), (830, 550), (830, 720), (940, 830), (940, 1060)]),
+    (3, [(900, -20), (900, 180), (800, 280), (800, 360), (960, 520), (960, 700), (1060, 800)]),
+    (2, [(1000, -20), (1000, 260), (940, 320), (940, 360), (1000, 420), (1000, 600)]),
+    (3, [(700, 1060), (700, 930), (780, 850), (780, 700), (700, 620)]),
+]
+
+def offset(points, shift):
+    p = np.array(points, float)
+    d = np.diff(p, axis=0)
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    n = np.c_[-d[:, 1], d[:, 0]]
+    out = []
+    for i, v in enumerate(p):
+        a, b = n[max(i - 1, 0)], n[min(i, len(n) - 1)]
+        m = (a + b) / np.linalg.norm(a + b)
+        out.append(v + m * shift / (m @ a))
+    return np.array(out)
+
+def trim(p, head, tail):
+    lengths = np.linalg.norm(np.diff(p, axis=0), axis=1)
+    total = np.r_[0, np.cumsum(lengths)]
+    at = lambda s: np.array([np.interp(s, total, p[:, 0]), np.interp(s, total, p[:, 1])])
+    keep = [v for v, s in zip(p, total) if head < s < total[-1] - tail]
+    return np.array([at(head), *keep, at(total[-1] - tail)])
+
+def line(p, ident):
+    lengths = np.linalg.norm(np.diff(p, axis=0), axis=1)
+    done, total = 0.0, lengths.sum()
+    for a, b, size in zip(p[:-1], p[1:], lengths):
+        ab = b - a
+        t = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(ab @ ab, 1e-6), 0, 1)
+        dist = np.hypot(X - a[0] - t * ab[0], Y - a[1] - t * ab[1])
+        c = np.clip(WIDTH / 2 + 0.5 - dist, 0, 1)
+        np.minimum(near, dist, out=near)
+        m = (dist < WIDTH / 2 + 3) & ((c > cover) | (cover == 0))
+        cover[m], phase[m] = c[m], ident
+        along[m] = (done + t[m] * size) / total
+        done += size
+
+def pad(centre, kind, progress, ident):
+    if not (0 < centre[0] < SIZE and 0 < centre[1] < SIZE):
+        return
+    dist = np.hypot(X - centre[0], Y - centre[1])
+    np.minimum(near, np.maximum(dist - 11, 0), out=near)
+    ring = np.clip(2.2 - np.abs(dist - 11), 0, 1)
+    dot = np.clip(8.5 - dist, 0, 1)
+    shape = [ring, dot, np.maximum(ring, np.clip(6 - dist, 0, 1))][kind]
+    if kind != 1:
+        cover[dist < 9.5] = 0
+    m = (dist < 15) & ((shape > cover) | (cover == 0))
+    cover[m], along[m], phase[m] = shape[m], progress, ident
+
+# keep only the longest stretch of a track that touches nothing
+def free_run(p):
+    total = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    s = np.arange(0, total[-1], 3.0)
+    xi = np.clip(np.interp(s, total, p[:, 0]), 0, SIZE - 1).astype(int)
+    yi = np.clip(np.interp(s, total, p[:, 1]), 0, SIZE - 1).astype(int)
+    room = near[yi, xi]
+    best, start = (0, 0), None
+    for i, ok in enumerate(np.r_[room >= 10, False]):
+        if ok and start is None:
+            start = i
+        elif not ok and start is not None:
+            if i - start > best[1] - best[0]:
+                best = (start, i)
+            start = None
+    i, j = best[0], best[1] - 1
+    # the ends carry pads, so they need more room than the line
+    while i < j and room[i] < 20:
+        i += 1
+    while j > i and room[j] < 20:
+        j -= 1
+    if s.size == 0 or s[j] - s[i] < 70:
+        return None
+    return trim(p, s[i], total[-1] - s[j])
+
+def track(p):
+    q = free_run(p)
+    if q is None:
+        return
+    ident = rng.random()
+    line(q, ident)
+    pad(q[0], rng.integers(3), 0.0, ident)
+    pad(q[-1], rng.integers(3), 1.0, ident)
+
+for count, spine in BUNDLES:
+    for k in range(count):
+        p = offset(spine, (k - (count - 1) / 2) * GAP)
+        head = rng.uniform(0, 90) if rng.random() < 0.4 else 0
+        tail = rng.uniform(0, 110) if rng.random() < 0.4 else 0
+        track(trim(p, head, tail))
+
+# short stubs fill whatever space is left
+ways = np.array([(1, 0), (0, 1), (-1, 0), (0, -1), (0.7, 0.7), (0.7, -0.7)])
+for _ in range(90):
+    a = rng.uniform(30, SIZE - 30, 2)
+    track(np.array([a, a + ways[rng.integers(len(ways))] * rng.uniform(80, 220)]))
+
+rgb = np.dstack([cover, along, phase])
+Image.fromarray((rgb * 255).round().astype(np.uint8)).save(sys.argv[1])
+print("circuit written")

@@ -26,6 +26,19 @@ PanelWindow {
     // letters in flight, capped so fast typing cannot flood the scene
     property int flying: 0
 
+    // whole words match at any length, word beginnings need three letters
+    readonly property var matches: {
+        const q = AbyssOrb.query.trim().toLowerCase()
+        if (q === "")
+            return []
+        return AbyssOrb.results.filter(app => {
+            const name = (app.name || "").toLowerCase()
+            const words = name.split(/[\s\-_.]+/)
+            return name === q || words.includes(q)
+                || (q.length >= 3 && (name.startsWith(q) || words.some(word => word.startsWith(q))))
+        })
+    }
+
     // the window exists until both the orb and the dark have fully gone
     visible: grow > 0 || fillP > 0
     color: "transparent"
@@ -35,37 +48,31 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: AbyssOrb.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    // one letter appears at a random angle, near or far, and is sucked into the orb
+    // a small cube comes out of one side and swallows the letter
     function spawnLetter(ch) {
         if (flying >= 40)
             return
+        const d = stage.diameter
         const cx = stage.width / 2
         const cy = stage.height / 2
-        const angle = Math.random() * 2 * Math.PI
-        const near = stage.diameter / 2 * (1.1 + Math.random() * 0.4)
-        const far = Math.hypot(stage.width, stage.height) / 2 * (0.5 + Math.random() * 0.4)
-        const dist = Math.random() < 0.5 ? near : far
-        const sx = Math.max(30, Math.min(stage.width - 30, cx + Math.cos(angle) * dist))
-        const sy = Math.max(30, Math.min(stage.height - 30, cy + Math.sin(angle) * dist))
-        const reach = stage.diameter * 0.12
-        const tx = cx + (Math.random() - 0.5) * reach
-        const ty = cy + (Math.random() - 0.5) * reach
-        const travel = Math.round(Math.min(1100, 420 + Math.hypot(sx - tx, sy - ty) * 0.6))
-        const letter = letterComponent.createObject(stage, {
+        const side = Math.random() < 0.5 ? -1 : 1
+        const portX = cx + side * d * 0.56
+        const portY = cy + (Math.random() - 0.5) * d * 0.56
+        const eater = letterComponent.createObject(stage, {
             text: ch,
-            fromX: sx,
-            fromY: sy,
-            toX: tx,
-            toY: ty,
-            spin: (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 180),
-            travelMs: travel,
+            homeX: cx + side * d * 0.32,
+            portX: portX,
+            portY: portY,
+            fromX: Math.max(30, Math.min(stage.width - 30, portX + side * d * (0.2 + Math.random() * 0.3))),
+            fromY: cy + (Math.random() - 0.5) * d * 0.9,
+            size: d * 0.075,
             z: 5
         })
-        if (!letter)
+        if (!eater)
             return
         flying++
-        letter.landed.connect(() => bump.restart())
-        letter.gone.connect(() => { flying-- })
+        eater.landed.connect(() => bump.restart())
+        eater.gone.connect(() => { flying-- })
     }
 
     function handleKey(event) {
@@ -83,7 +90,7 @@ PanelWindow {
             AbyssOrb.query = AbyssOrb.query.slice(0, -1)
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            const best = AbyssOrb.results[0]
+            const best = (fillP > 0.5 ? AbyssOrb.results : matches)[0]
             if (best) {
                 AbyssApps.launch(best)
                 AbyssOrb.close()
@@ -103,7 +110,7 @@ PanelWindow {
 
     Component {
         id: letterComponent
-        FlyingLetter {}
+        SuckCube {}
     }
 
     Item {
@@ -165,6 +172,9 @@ PanelWindow {
             scale: (stage.startScale + (1 - stage.startScale) * root.grow) * (1 + 0.03 * stage.impact)
             opacity: Math.min(1, root.grow * 4) * (1 - Math.max(0, Math.min(1, (root.fillP - 0.1) / 0.45)))
             animate: root.visible && root.fillP < 0.6
+            pointerX: (pointer.point.position.x - x) / width
+            pointerY: (pointer.point.position.y - y) / height
+            pointerOn: flat && pointer.hovered ? 1 : 0
 
             // flat while the pointer is on it or while something is typed
             flat: AbyssOrb.open && root.grow > 0.95 && (AbyssOrb.query !== ""
@@ -186,7 +196,7 @@ PanelWindow {
             readonly property real hoverGrow: 1.35
 
             // most used apps normally, the best matches while something is typed
-            readonly property var items: AbyssOrb.query === "" ? AbyssApps.top : AbyssOrb.results.slice(0, columns * columns)
+            readonly property var items: AbyssOrb.query === "" ? AbyssApps.top : root.matches.slice(0, columns * columns)
 
             width: side
             height: side
@@ -236,7 +246,9 @@ PanelWindow {
 
                     visible: entry !== undefined
                     x: (index % matrix.columns) * matrix.cell
+                        + (AbyssOrb.query === "" ? 0 : (matrix.columns - Math.min(matrix.items.length, matrix.columns)) * matrix.cell / 2)
                     y: Math.floor(index / matrix.columns) * matrix.cell
+                        + (AbyssOrb.query === "" ? 0 : (matrix.columns - Math.ceil(matrix.items.length / matrix.columns)) * matrix.cell / 2)
                     width: matrix.cell
                     height: matrix.cell
                     opacity: reveal
@@ -314,7 +326,9 @@ PanelWindow {
             y: stage.height - 28 - height + (1 - root.grow) * (height + 40)
             opacity: root.grow
             text: AbyssOrb.query
-            hint: AbyssOrb.query === "" ? "" : (AbyssOrb.results.length > 0 ? "Enter  " + AbyssOrb.results[0].name : "No match")
+            readonly property var list: root.fillP > 0.5 ? AbyssOrb.results : root.matches
+            hint: AbyssOrb.query === "" ? "" : (list.length > 0 ? "Enter  " + list[0].name
+                : (AbyssOrb.results.length > 0 ? "Keep typing" : "No match"))
         }
     }
 }

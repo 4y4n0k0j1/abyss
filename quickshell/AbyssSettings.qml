@@ -41,6 +41,9 @@ Singleton {
     property alias barWeatherPx: adapter.barWeatherPx
     property alias batteryFullPercent: adapter.batteryFullPercent
     property alias batteryMediumPercent: adapter.batteryMediumPercent
+    property alias cubePathColor: adapter.cubePathColor
+    property alias cubePathLength: adapter.cubePathLength
+    property alias cubeLetterOutline: adapter.cubeLetterOutline
     property alias batteryChargePulse: adapter.batteryChargePulse
     property alias pillIconPx: adapter.pillIconPx
     property alias barIconPx: adapter.barIconPx
@@ -151,6 +154,9 @@ Singleton {
             property int barWeatherPx: 26
             property int batteryFullPercent: 60
             property int batteryMediumPercent: 50
+            property string cubePathColor: "#1e90ff"
+            property real cubePathLength: 2.0
+            property string cubeLetterOutline: ""
             property bool batteryChargePulse: true
             property int pillIconPx: 20
             property int barIconPx: 26

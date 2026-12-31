@@ -13,7 +13,12 @@ layout(std140, binding = 0) uniform buf {
     float yaw;
     float flatten;
     vec4 view;
+    vec4 pathColor;
+    float pathLength;
+    vec4 cursor;
 };
+
+layout(binding = 1) uniform sampler2D circuit;
 
 vec3 EYE;
 float FOCAL;
@@ -121,36 +126,34 @@ vec4 edges(vec2 s) {
     return vec4(outline, dir, light);
 }
 
-// where the thing is at a given moment, always inside the cube
-vec3 mover(float t) {
-    float w = t * 6.2831853 / 600.0;
-    w += 0.004 * sin(w * 90.0);
-    return 0.5 * vec3(sin(w * 47.0) + 0.35 * sin(w * 131.0),
-                      sin(w * 61.0 + 2.0) + 0.3 * sin(w * 173.0),
-                      sin(w * 37.0 + 4.0) + 0.35 * sin(w * 149.0));
-}
+vec2 screenPos;
 
-vec3 inner(vec3 ro, vec3 rd, float near, vec3 face) {
-    vec3 drift = vec3(0.0, time * 0.6, 0.0);
-    vec3 wob = vec3(noise(face * 3.0 + drift), noise(face * 3.0 + 9.0 - drift),
-                    noise(face * 3.0 + 21.0 + drift)) - 0.5;
-    float body = 0.0, touch = 0.0;
-    for (int i = 0; i < 10; i++) {
-        float f = float(i);
-        vec3 c = mover(time - f * 0.16);
-        float along = max(dot(c - ro, rd), near);
-        vec3 gap = ro + rd * along - c + wob * 0.34;
-        float r = 0.44 * (1.0 - f / 14.0);
-        float seen = exp(-dot(gap, gap) / (r * r) * 2.2) * exp(-(along - near) * 0.35);
-        body = max(body, seen * (1.0 - f / 13.0));
-
-        vec3 q = abs(c);
-        float close = smoothstep(0.45, 0.75, max(max(q.x, q.y), q.z));
-        touch = max(touch, exp(-dot(face - c, face - c) * 12.0) * close);
+// texture holds: red = track, green = distance along it, blue = track id
+vec3 traces(vec3 p) {
+    vec3 a = abs(p);
+    vec2 uv;
+    float side;
+    if (a.x >= a.y && a.x >= a.z) {
+        uv = vec2(-p.z * sign(p.x), -p.y);
+        side = p.x > 0.0 ? 1.0 : 2.0;
+    } else if (a.z >= a.y) {
+        uv = vec2(p.x * sign(p.z), -p.y);
+        side = p.z > 0.0 ? 3.0 : 4.0;
+    } else {
+        uv = p.xz;
+        side = 5.0;
     }
-    float wisp = 0.45 + 1.1 * fbm(face * 6.0 + wob * 2.0 + drift, 4);
-    vec3 glow = body * wisp * vec3(70.0, 46.0, 112.0) + touch * vec3(72.0, 46.0, 116.0);
-    return max(glow - 1.5, 0.0);
+    vec3 t = texture(circuit, uv * 0.5 + 0.5).rgb;
+
+    float run = time * 0.25 + t.b + side * 0.37;
+    float behind = fract(run) * (1.0 + 0.35 * pathLength) - t.g;
+    float chosen = step(0.45, hash(vec3(t.b * 97.0, floor(run), side)));
+    float tail = behind >= 0.0 ? exp(-behind * 11.0 / pathLength) : 0.0;
+    vec2 gap = screenPos - cursor.xy;
+    float lamp = cursor.z * exp(-dot(gap, gap) / 900.0);
+    // rings of light that run inwards, towards the pointer
+    float inward = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(length(gap) * 0.3 + time * 6.2831853 * 1.5), 3.0);
+    return pathColor.rgb * 255.0 * t.r * max(tail * chosen, lamp * inward);
 }
 
 void main() {
@@ -161,6 +164,7 @@ void main() {
     CENTRE = vec2(262.5, 159.7 - FOCAL * EYE.y / dist);
     int level = int(quality + 0.5);
     vec2 s = view.xy + qt_TexCoord0 * view.zw;
+    screenPos = s;
     float px = fwidth(s.x);
     float coverage = 0.0;
     vec3 cubeColour = vec3(0.0);
@@ -181,7 +185,7 @@ void main() {
             float smoke = (fbm(face * 1.9 + 3.0, level + 2) - 0.5) * 32.0;
             float grey = mix(side, 29.0, top) + smoke;
             grey = max(mix(grey, max(smoke - 1.0, 0.0) * 0.75 + top * 4.0, amoled), 0.0);
-            cubeColour = vec3(grey + e.w) + inner(ro, rd, near, face);
+            cubeColour = vec3(grey + e.w) + traces(face);
         }
     }
 

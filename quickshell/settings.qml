@@ -61,16 +61,18 @@ ShellRoot {
                     { k: "capsuleOpacity", l: "Capsule opacity", min: 0, max: 0.3, step: 0.01 },
                     { k: "capsuleRadius", l: "Capsule roundness", min: 0, max: 30, step: 1 }
                 ] },
-                { id: "orb", name: "Orb", items: [
+                { id: "cube", name: "Cube", items: [
                     { k: "orbSizePercent", l: "Size (% of screen)", min: 20, max: 95, step: 5 },
                     { k: "orbGrowMs", l: "Open speed (ms)", min: 100, max: 3000, step: 100 },
                     { k: "orbMorph", l: "Liquid shape", min: 0, max: 3, step: 0.1 },
                     { k: "orbSpeed", l: "Motion speed", min: 1, max: 4, step: 1 },
                     { k: "orbBackdrop", l: "Backdrop dim", min: 0, max: 0.9, step: 0.05 },
                     { k: "orbAuraColor", l: "Aura colour", t: "color" },
-                    { k: "orbRimColor", l: "Rim colour", t: "color" }
+                    { k: "orbRimColor", l: "Rim colour", t: "color" },
+                    { k: "cubePathColor", l: "Circuit colour", t: "color" },
+                    { k: "cubePathLength", l: "Circuit pulse length", min: 0, max: 3, step: 0.1 }
                 ] },
-                { id: "orbfill", name: "Orb full screen", items: [
+                { id: "orbfill", name: "Cube full screen", items: [
                     { k: "orbFillQuality", l: "Render quality", min: 0.25, max: 1, step: 0.05 },
                     { k: "orbFillTint", l: "Surface colour", t: "color" },
                     { k: "orbFillEdge", l: "Front edge colour", t: "color" },
